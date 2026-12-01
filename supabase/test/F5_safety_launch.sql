@@ -1,0 +1,146 @@
+-- Part 40: launch safety fixes from the reviewer panel.
+\set QUIET 1
+set client_min_messages = notice;
+create or replace function pg_temp.act_as(p uuid, aal text default 'aal1') returns void language plpgsql as $$
+begin
+  execute 'reset role';
+  perform set_config('request.jwt.claim.sub', p::text, false);
+  perform set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated', 'aal', aal)::text, false);
+  execute 'set role authenticated';
+end $$;
+create or replace function pg_temp.act_as_server() returns void language plpgsql as $$
+begin execute 'reset role'; perform set_config('request.jwt.claim.sub', '', false); perform set_config('request.jwt.claims', '{"role":"service_role"}', false); end $$;
+create or replace function pg_temp.step(label text, q text) returns void language plpgsql as $$
+begin execute q; raise notice 'PASS | %', label; exception when others then raise notice 'FAIL | % -> %', label, sqlerrm; end $$;
+create or replace function pg_temp.check(label text, q text) returns void language plpgsql as $$
+declare r boolean; begin execute q into r;
+  if r then raise notice 'PASS | %', label; else raise notice 'FAIL | % -> returned false', label; end if;
+exception when others then raise notice 'FAIL | % -> %', label, sqlerrm; end $$;
+create or replace function pg_temp.denied(label text, q text) returns void language plpgsql as $$
+begin execute q; raise notice 'FAIL | % -> was allowed', label;
+exception when others then raise notice 'PASS | % (blocked: %)', label, left(sqlerrm, 60); end $$;
+create or replace function pg_temp.q(sql text) returns jsonb language plpgsql security definer as $f$ declare r jsonb; begin execute 'select to_jsonb(x) from (' || sql || ') x' into r; return r; end $f$;
+create or replace function pg_temp.n(sql text) returns bigint language plpgsql security definer as $f$ declare r bigint; begin execute sql into r; return r; end $f$;
+do $$ declare f regprocedure; begin
+  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = pg_my_temp_schema() loop execute format('grant execute on function %s to public', f); end loop;
+end $$;
+
+select pg_temp.act_as_server();
+insert into auth.users (id, phone) values ('f5000000-0000-0000-0000-000000000001','+919857000001'), ('f5000000-0000-0000-0000-000000000002','+919857000002'),
+  ('f5000000-0000-0000-0000-000000000003','+919857000003');
+insert into public.profiles (id, first_name, gender, show_me) values ('f5000000-0000-0000-0000-000000000001','Tara','woman','{man}'),
+  ('f5000000-0000-0000-0000-000000000002','Yash','man','{woman}'), ('f5000000-0000-0000-0000-000000000003','Omar','man','{woman}');
+update public.profiles set status = 'active', selfie_status = 'passed', age = 28, city_id = (select id from public.cities where slug = 'jaipur'),
+  last_active_at = now() - interval '40 days', created_at = now() - interval '40 days' where id::text like 'f5000000%';
+update public.profiles set i_message_first = true where id = 'f5000000-0000-0000-0000-000000000001';
+insert into public.matches (id, user_a, user_b) values ('f5a00000-0000-0000-0000-000000000001','f5000000-0000-0000-0000-000000000001','f5000000-0000-0000-0000-000000000002');
+
+\echo ======================= I message first =======================
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.check('Yash sees that Tara goes first', $q$select (public.chat_open('f5a00000-0000-0000-0000-000000000001') ->> 'they_go_first')::boolean$q$);
+select pg_temp.denied('Yash cannot send the first message', $q$select public.send_message('f5a00000-0000-0000-0000-000000000001', 'Hi Tara')$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.step('Tara says hi first', $q$select public.send_message('f5a00000-0000-0000-0000-000000000001', 'Hi Yash')$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.step('now Yash can reply', $q$select public.send_message('f5a00000-0000-0000-0000-000000000001', 'Hi Tara!')$q$);
+
+\echo ======================= Retries never double =======================
+select pg_temp.step('send with a client id', $q$select public.send_message('f5a00000-0000-0000-0000-000000000001', 'Chai?', 'text', null, 'c5000000-0000-0000-0000-000000000001')$q$);
+select pg_temp.check('the same send again returns the saved message', $q$select (public.send_message('f5a00000-0000-0000-0000-000000000001', 'Chai?', 'text', null, 'c5000000-0000-0000-0000-000000000001') ->> 'duplicate')::boolean$q$);
+select pg_temp.check('only one copy is stored', $q$select pg_temp.n('select count(*) from public.messages where body = ''Chai?''') = 1$q$);
+
+\echo ======================= Photos and voice notes after 3 messages each =======================
+select pg_temp.denied('a photo this early is refused', $q$select public.send_message('f5a00000-0000-0000-0000-000000000001', null, 'image', 'f5000000-0000-0000-0000-000000000002/f5a00000-0000-0000-0000-000000000001/p.jpg')$q$);
+select pg_temp.check('chat says photos aren''t open yet', $q$select not (public.chat_open('f5a00000-0000-0000-0000-000000000001') ->> 'media_ok')::boolean$q$);
+select public.send_message('f5a00000-0000-0000-0000-000000000001', 'Message ' || g) from generate_series(1, 2) g;
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select public.send_message('f5a00000-0000-0000-0000-000000000001', 'Reply ' || g) from generate_series(1, 2) g;
+select pg_temp.check('after 3 each, photos are open', $q$select (public.chat_open('f5a00000-0000-0000-0000-000000000001') ->> 'media_ok')::boolean$q$);
+select pg_temp.step('and a photo goes through', $q$select public.send_message('f5a00000-0000-0000-0000-000000000001', null, 'image', 'f5000000-0000-0000-0000-000000000001/f5a00000-0000-0000-0000-000000000001/p.jpg')$q$);
+
+\echo ======================= Early-message filter =======================
+select pg_temp.act_as_server();
+insert into public.matches (id, user_a, user_b) values ('f5a00000-0000-0000-0000-000000000002','f5000000-0000-0000-0000-000000000002','f5000000-0000-0000-0000-000000000003');
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000003');
+select pg_temp.check('spaced number 98290 12345 is held', $q$select (public.send_message('f5a00000-0000-0000-0000-000000000002', 'mera number 98290 12345') ->> 'held')::boolean$q$);
+select pg_temp.check('dashed number is held', $q$select (public.send_message('f5a00000-0000-0000-0000-000000000002', 'call 98-290-12-345') ->> 'held')::boolean$q$);
+select pg_temp.check('UPI id is held', $q$select (public.send_message('f5a00000-0000-0000-0000-000000000002', 'bhej do omar.k@okaxis') ->> 'held')::boolean$q$);
+select pg_temp.check('insta handle is held', $q$select (public.send_message('f5a00000-0000-0000-0000-000000000002', 'insta pe add karo @omar.k_jpr') ->> 'held')::boolean$q$);
+select pg_temp.check('wa.me link is held', $q$select (public.send_message('f5a00000-0000-0000-0000-000000000002', 'wa.me/919829012345') ->> 'held')::boolean$q$);
+select pg_temp.check('blocked phrase without spaces is held', $q$select (public.send_message('f5a00000-0000-0000-0000-000000000002', 'paytmmebhejo yaar') ->> 'held')::boolean$q$);
+select pg_temp.check('an ordinary message is not', $q$select not (public.send_message('f5a00000-0000-0000-0000-000000000002', 'Weekend plans? Maybe 2 hours at Jawahar Kala Kendra') ->> 'held')::boolean$q$);
+
+\echo ======================= Read receipts =======================
+select pg_temp.act_as_server();
+update public.profiles set read_receipts = false where id = 'f5000000-0000-0000-0000-000000000002';
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.step('Yash (receipts off) opens the chat', $q$select public.mark_read('f5a00000-0000-0000-0000-000000000001')$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.check('Tara never sees "Seen" on her messages', $q$select bool_and((m ->> 'read_at') is null) from jsonb_array_elements(public.chat_open('f5a00000-0000-0000-0000-000000000001') -> 'messages') m where (m ->> 'mine')::boolean$q$);
+
+\echo ======================= Active members stay in Discover =======================
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000003');
+select pg_temp.check('Omar (signed up 40 days ago) was hidden as inactive', $q$select pg_temp.n('select count(*) from public.profiles where id = ''f5000000-0000-0000-0000-000000000003'' and last_active_at < now() - interval ''30 days''') = 0$q$);
+select pg_temp.step('Omar opens the app', $q$select public.touch_active()$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.check('Tara now sees Omar in Discover', $q$select exists (select 1 from public.discover(20, 0) d where d.first_name = 'Omar')$q$);
+select pg_temp.act_as_server();
+update public.cities set status = 'waitlist' where slug = 'jaipur';
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.check('nobody in a city that isn''t live is shown', $q$select not exists (select 1 from public.discover(20, 0) d where d.first_name = 'Omar')$q$);
+select pg_temp.act_as_server();
+update public.cities set status = 'live' where slug = 'jaipur';
+
+\echo ======================= Unmatch ends dates and family pages =======================
+select pg_temp.act_as_server();
+insert into public.date_plans (id, match_id, proposer, idea, place, starts_at, status) values
+  ('d5000000-0000-0000-0000-000000000001','f5a00000-0000-0000-0000-000000000001','f5000000-0000-0000-0000-000000000001','Chai','Tapri, C-Scheme', now() + interval '20 hours','accepted');
+insert into public.family_shares (id, owner, subject, token, status) values
+  ('fa500000-0000-0000-0000-000000000001','f5000000-0000-0000-0000-000000000001','f5000000-0000-0000-0000-000000000002','tok-f5-1','active');
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.check('Yash sees the family page about him and can stop it', $q$select jsonb_array_length(public.my_family_shares() -> 'about_me') = 1$q$);
+select pg_temp.check('the family page opens while they are matched', $q$select public.family_view('tok-f5-1') is not null$q$);
+select pg_temp.step('Yash unmatches', $q$select public.unmatch('f5a00000-0000-0000-0000-000000000001')$q$);
+select pg_temp.check('the date is cancelled', $q$select pg_temp.n('select count(*) from public.date_plans where id = ''d5000000-0000-0000-0000-000000000001'' and status = ''cancelled''') = 1$q$);
+select pg_temp.check('the family page is revoked and no longer opens', $q$select public.family_view('tok-f5-1') is null and pg_temp.n('select count(*) from public.family_shares where status = ''revoked''') = 1$q$);
+select pg_temp.act_as_server();
+select pg_temp.check('no reminder goes out for the cancelled date', $q$select (private.date_tick() ->> 'reminders')::int = 0$q$);
+
+\echo ======================= Under-18 reports =======================
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.step('Tara reports Omar (no match) as under 18', $q$select public.report_user('f5000000-0000-0000-0000-000000000003', 'under_18', 'looks young')$q$);
+select pg_temp.check('a stranger''s report does not hide him', $q$select pg_temp.n('select count(*) from public.profiles where id = ''f5000000-0000-0000-0000-000000000003'' and status = ''active''') = 1$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.step('Yash (matched with Omar) reports him as under 18', $q$select public.report_user('f5000000-0000-0000-0000-000000000003', 'under_18', 'said he is in class 11')$q$);
+select pg_temp.check('a match''s report hides him at once', $q$select pg_temp.n('select count(*) from public.profiles where id = ''f5000000-0000-0000-0000-000000000003'' and status = ''under_review''') = 1$q$);
+select pg_temp.act_as_server();
+insert into auth.users (id, phone) values ('f5000000-0000-0000-0000-0000000000a1','+919857000091');
+insert into public.profiles (id, first_name, gender) values ('f5000000-0000-0000-0000-0000000000a1','Mod','woman');
+insert into public.team_members (user_id, name, role) values ('f5000000-0000-0000-0000-0000000000a1','Mod','safety');
+select pg_temp.act_as('f5000000-0000-0000-0000-0000000000a1', 'aal2');
+select pg_temp.step('the team dismisses the report', $q$select public.admin_resolve_report((select id from public.reports where hid_profile), 'dismissed', 'ID checked, 28')$q$);
+select pg_temp.act_as_server();
+select pg_temp.check('the profile is restored', $q$select pg_temp.n('select count(*) from public.profiles where id = ''f5000000-0000-0000-0000-000000000003'' and status = ''active''') = 1$q$);
+
+\echo ======================= Date safety and consents: only your own =======================
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000003');
+select pg_temp.denied('Omar cannot log a date share on someone else''s match', $q$insert into public.date_shares (user_id, match_id, place, starts_at, checkin_at) values (auth.uid(), 'f5a00000-0000-0000-0000-000000000001', 'x', now(), now() + interval '2 hours')$q$);
+select pg_temp.step('Omar gives a consent', $q$insert into public.user_consents (user_id, consent_key, version, granted, granted_at) values (auth.uid(), 'marketing', '1.0', true, '2020-01-01')$q$);
+select pg_temp.check('...dated now, not backdated', $q$select pg_temp.n('select count(*) from public.user_consents where user_id = ''f5000000-0000-0000-0000-000000000003'' and granted_at > now() - interval ''1 minute''') = 1$q$);
+select pg_temp.step('Omar withdraws it', $q$update public.user_consents set withdrawn_at = now(), granted_at = '2020-01-01' where user_id = auth.uid() and consent_key = 'marketing'$q$);
+select pg_temp.check('withdrawn, original date kept', $q$select pg_temp.n('select count(*) from public.user_consents where consent_key = ''marketing'' and user_id = ''f5000000-0000-0000-0000-000000000003'' and withdrawn_at is not null and granted_at > now() - interval ''1 minute''') = 1$q$);
+
+\echo ======================= Push queue and kundli retries =======================
+select pg_temp.act_as_server();
+update public.notification_prefs set new_likes = false where user_id = 'f5000000-0000-0000-0000-000000000001';
+insert into public.notifications (user_id, type, title, body, channel) select 'f5000000-0000-0000-0000-000000000001', 'like', 'x', 'like ' || g, 'push' from generate_series(1, 600) g;
+insert into public.notifications (user_id, type, title, body, channel) values ('f5000000-0000-0000-0000-000000000002', 'checkin', 'All okay?', 'tap', 'push');
+select pg_temp.check('600 pushes that can never go out don''t block the safety one', $q$select public.svc_push_outbox(500)::text like '%All okay?%'$q$);
+select pg_temp.check('...and they are marked suppressed', $q$select pg_temp.n('select count(*) from public.notifications where data ->> ''push'' = ''suppressed''') = 600$q$);
+insert into private.birth_details (user_id, birth_date, birth_time, birth_place, lat, lng, tz_name, utc_offset_minutes) values ('f5000000-0000-0000-0000-000000000003', '1996-01-01', '10:00', 'Jaipur', 26.9, 75.8, 'Asia/Kolkata', 330) on conflict do nothing;
+select public.svc_kundli_claim(5);
+select public.svc_kundli_failed('f5000000-0000-0000-0000-000000000003', 'engine asleep');
+select pg_temp.check('a failed kundli waits before the next try', $q$select pg_temp.n('select count(*) from private.kundli_jobs where user_id = ''f5000000-0000-0000-0000-000000000003'' and status = ''queued'' and next_try_at > now()') = 1$q$);
+select pg_temp.check('and isn''t picked up again straight away', $q$select not exists (select 1 from public.svc_kundli_claim(5) c where c.user_id = 'f5000000-0000-0000-0000-000000000003')$q$);
+update private.kundli_jobs set status = 'failed' where user_id = 'f5000000-0000-0000-0000-000000000003';
+select pg_temp.check('the daily sweep re-queues failed kundlis', $q$select private.kundli_sweep() >= 1$q$);

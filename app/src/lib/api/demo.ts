@@ -399,8 +399,10 @@ export class DemoApi implements Api {
     await wait(120);
     const o = this.other(matchId);
     if (!o) throw new Error("This chat has ended.");
-    return { match_id: matchId, open: true, jodi_score: o.jodi_score, gunas: o.gunas,
-             other: { id: o.id, first_name: o.first_name, age: o.age, photo: null, is_sample: true }, messages: (this.load().chats?.[matchId] ?? []).slice(-100) };
+    const all = this.load().chats?.[matchId] ?? [];
+    const texts = (mine: boolean) => all.filter((m) => m.mine === mine && m.kind === "text" && !m.held).length;
+    return { match_id: matchId, open: true, jodi_score: o.jodi_score, gunas: o.gunas, they_go_first: false, media_ok: texts(true) >= 3 && texts(false) >= 3,
+             other: { id: o.id, first_name: o.first_name, age: o.age, photo: null, is_sample: true }, messages: all.slice(-100) };
   }
   async chatEarlier(matchId: string, before: string) {
     await wait(80);
@@ -421,20 +423,27 @@ export class DemoApi implements Api {
       this.push(matchId, m); this.listeners.get(matchId)?.message(m);
     }, 1200);
   }
-  async sendMessage(matchId: string, body: string): Promise<Msg> {
+  async sendMessage(matchId: string, body: string, clientId?: string): Promise<Msg> {
     if (!body.trim()) throw new Error("Type a message first.");
-    const held = /(https?:\/\/|www\.|\b[6-9]\d{9}\b)/i.test(body) && (this.load().chats?.[matchId] ?? []).filter((m) => m.mine).length < 10;
-    const m: Msg = { id: crypto.randomUUID(), mine: true, kind: "text", body: body.trim(), media_url: null, held, read_at: null, created_at: new Date().toISOString() };
+    const prev = clientId && (this.load().chats?.[matchId] ?? []).find((m) => m.client_id === clientId);
+    if (prev) return prev;                                                   // a retry of a send that already went through
+    const held = /(https?:\/\/|www\.|(\d[\s.()-]?){10,}|@(ok[a-z]*|ybl|paytm|ibl|axl|upi)\b|wa\.me|t\.me)/i.test(body)
+      && (this.load().chats?.[matchId] ?? []).filter((m) => m.mine && !m.held).length < 10;
+    const m: Msg = { id: crypto.randomUUID(), mine: true, kind: "text", body: body.trim(), media_url: null, held, read_at: null, created_at: new Date().toISOString(), client_id: clientId ?? null };
     this.push(matchId, m); if (!held) this.replyLater(matchId);
     return m;
   }
   async sendVoice(matchId: string, audio: Blob): Promise<Msg> {
+    const all = this.load().chats?.[matchId] ?? [];
+    const texts = (mine: boolean) => all.filter((m) => m.mine === mine && m.kind === "text" && !m.held).length;
+    if (texts(true) < 3 || texts(false) < 3) throw new Error("Photos and voice notes open once you've both sent 3 messages.");
     const url = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(audio); });
     const m: Msg = { id: crypto.randomUUID(), mine: true, kind: "voice", body: null, media_url: url, held: false, read_at: null, created_at: new Date().toISOString() };
     this.push(matchId, m); this.replyLater(matchId);
     return m;
   }
   async markRead() { /* nothing to do in demo */ }
+  async touchActive() { /* nothing to do in demo */ }
   onMessages(matchId: string, h: ChatEvents) { this.listeners.set(matchId, h); return () => { this.listeners.delete(matchId); }; }
   async openers(matchId: string) {
     this.spend("cupid_opener"); await wait(600);

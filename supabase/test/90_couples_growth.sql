@@ -34,7 +34,7 @@ insert into public.profiles (id, first_name, gender, show_me) values
  ('b1000000-0000-0000-0000-000000000001','Riya','woman','{man}'), ('b1000000-0000-0000-0000-000000000002','Aarav','man','{woman}'),
  ('b1000000-0000-0000-0000-000000000003','Neha','woman','{man}'), ('b1000000-0000-0000-0000-000000000004','Sam','woman','{man}');
 update public.profiles set status='active', selfie_status='passed', age=27, profile_complete_pct=100, city_id=(select id from public.cities where slug='jaipur') where id::text like 'b1000000%';
-insert into public.cities (slug, name, state, country, lat, lng, timezone, status) values ('mumbai','Mumbai','Maharashtra','IN',19.076,72.8777,'Asia/Kolkata','waitlist') on conflict (slug) do nothing;
+insert into public.cities (slug, name, state, country, lat, lng, timezone, status) values ('mumbai','Mumbai','Maharashtra','IN',19.076,72.8777,'Asia/Kolkata','live') on conflict (slug) do nothing;
 update public.profiles set city_id = (select id from public.cities where slug='mumbai') where first_name = 'Sam';
 insert into public.preferences (user_id, age_min, age_max, distance) select id, 21, 35, 'same_city' from public.profiles where id::text like 'b1000000%';
 insert into public.kundli_summary (user_id, lagna, moon_sign, nakshatra, pada, manglik, borderline, moon_sign_index, venus_sign_index, nakshatra_index, engine_version)

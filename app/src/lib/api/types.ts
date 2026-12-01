@@ -168,10 +168,14 @@ export type Prices = Record<string, number>;
 
 // ---------------------------------------------------------------- chat, Guru Ji, Saathi
 export interface Msg { id: string; mine: boolean; kind: "text" | "voice" | "image" | "system"; body: string | null; media_url: string | null;
-  held: boolean; read_at: string | null; created_at: string }
+  held: boolean; read_at: string | null; created_at: string; client_id?: string | null }
 export interface ChatEvents { message(m: Msg): void; read?(ids: string[], at: string): void; resync?(): void }
 export interface ChatData {
   match_id: string; open: boolean; jodi_score: number | null; gunas: number | null;
+  /** The other member chose "I message first" and hasn't written yet. */
+  they_go_first?: boolean;
+  /** Photos and voice notes open once both have sent 3 messages. */
+  media_ok?: boolean;
   other: { id: string; first_name: string; age: number | null; photo: string | null; is_sample?: boolean }; messages: Msg[];
 }
 export interface GuruState { allowed: number; used: number; left: number; pack_questions: number; other_name: string; waiting: boolean;
@@ -356,9 +360,12 @@ export interface Api {
   unlockGolden(matchId: string): Promise<void>;
 
   chat(matchId: string): Promise<ChatData>;
-  sendMessage(matchId: string, body: string): Promise<Msg>;
+  /** clientId: the line's own id, sent again on a retry so the server never stores the message twice. */
+  sendMessage(matchId: string, body: string, clientId?: string): Promise<Msg>;
   sendVoice(matchId: string, audio: Blob): Promise<Msg>;
   markRead(matchId: string): Promise<void>;
+  /** Keeps the member in Discover while they use the app (throttled on the server to once per 5 minutes). */
+  touchActive(): Promise<void>;
   /** Live updates for one chat. Returns a function that stops listening. */
   /** Messages before a time (the chat opens with the latest 100). */
   chatEarlier(matchId: string, before: string): Promise<Msg[]>;
@@ -503,6 +510,8 @@ export type FamilyShareStatus = "waiting" | "active" | "declined" | "revoked" | 
 export interface FamilyShares {
   mine: { id: string; about: string | null; status: FamilyShareStatus; token: string | null; expires_at: string; views: number }[];
   requests: { id: string; from: string; created_at: string }[];
+  /** Live family pages about me that a match made; I can stop any of them. */
+  about_me?: { id: string; by: string; expires_at: string; views: number }[];
 }
 export interface FamilyPage {
   kind: "me" | "match"; shared_by: string; expires_at: string;

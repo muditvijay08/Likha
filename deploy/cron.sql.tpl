@@ -15,10 +15,11 @@ $$;
 revoke all on function private.call_function(text, jsonb) from public, anon, authenticated;
 
 select cron.unschedule(jobname) from cron.job where jobname in ('kundli-worker','kick-tick','payment-recheck','payouts','tiers','readings','safety','push','waitlist-sms',
-  'kick-catchup','kundli-warm','lift-suspensions','city-unlocks','fraud-scan','crush-expiry','plan-reminders','retention','ai-close-stale','social-plan','social-publish','gateway-warm');
+  'kick-catchup','kundli-warm','lift-suspensions','city-unlocks','fraud-scan','crush-expiry','plan-reminders','retention','ai-close-stale','social-plan','social-publish','gateway-warm',
+  'date-tick','why-not-purge','cupid-release','expire-credits','refresh-ages','expire-approvals','kundli-sweep','cron-cleanup');
 
 -- Edge Functions (times are UTC; IST = UTC + 5:30)
-select cron.schedule('kundli-worker',   '* * * * *',    $$ select private.call_function('kundli-worker') where exists (select 1 from private.kundli_jobs j where j.status = 'queued' or (j.status = 'running' and j.updated_at < now() - interval '5 minutes' and j.attempts < 5)) $$);  -- queued kundlis, only when there are any
+select cron.schedule('kundli-worker',   '* * * * *',    $$ select private.call_function('kundli-worker') where exists (select 1 from private.kundli_jobs j where (j.status = 'queued' and coalesce(j.next_try_at, '-infinity') <= now()) or (j.status = 'running' and j.updated_at < now() - interval '5 minutes')) $$);  -- queued kundlis, only when there are any
 select cron.schedule('readings',        '* * * * *',    $$ select private.call_function('reading-worker') where exists (select 1 from public.readings x where x.status = 'generating' and (x.writing_until is null or x.writing_until < now()) and x.created_at < now() - interval '30 seconds') $$);  -- paid readings still waiting
 select cron.schedule('push',            '* * * * *',    $$ select private.call_function('push-worker') where exists (select 1 from public.notifications n where n.channel = 'push' and n.sent_at is null) $$);  -- push notifications waiting
 select cron.schedule('kundli-warm',     '*/10 * * * *', $$ select private.kundli_keep_warm() $$);                         -- keeps the Render free-tier engine awake
@@ -41,5 +42,13 @@ select cron.schedule('ai-close-stale',   '*/10 * * * *', $$ select private.ai_cl
 select cron.schedule('tiers',            '0 0 1 * *',    $$ select private.recompute_tiers() $$);      -- 1st of the month, 05:30 IST
 select cron.schedule('crush-expiry',     '0 21 * * *',   $$ select private.expire_crush_checks() $$);  -- 02:30 IST
 select cron.schedule('retention',        '30 21 * * *',  $$ select private.run_retention() $$);        -- 03:00 IST
+select cron.schedule('date-tick',        '*/15 * * * *', $$ select private.date_tick() $$);            -- date reminders and check-ins
+select cron.schedule('why-not-purge',    '45 19 * * *',  $$ select private.why_not_purge() $$);        -- 01:15 IST, Why Not backstop at 30 days
+select cron.schedule('cupid-release',    '0 21 * * *',   $$ select private.cupid_release() $$);        -- 02:30 IST, rewards after the hold
+select cron.schedule('expire-credits',   '30 19 * * *',  $$ select private.expire_credits() $$);       -- 01:00 IST
+select cron.schedule('refresh-ages',     '35 18 * * *',  $$ update public.profiles p set age = date_part('year', age(current_date, b.birth_date))::int from private.birth_details b where b.user_id = p.id and p.age is distinct from date_part('year', age(current_date, b.birth_date))::int $$);
+select cron.schedule('expire-approvals', '*/30 * * * *', $$ update public.agent_approvals set status = 'expired' where status = 'pending' and expires_at < now() $$);
+select cron.schedule('kundli-sweep',     '15 20 * * *',  $$ select private.kundli_sweep() $$);         -- 01:45 IST, re-queue failed kundlis
+select cron.schedule('cron-cleanup',     '50 20 * * *',  $$ delete from cron.job_run_details where end_time < now() - interval '7 days' $$);
 
 select jobname, schedule from cron.job order by jobname;

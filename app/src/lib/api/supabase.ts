@@ -20,6 +20,8 @@ const FRIENDLY: [string, string][] = [
   ["kick_not_ready", "Today's Kick is still being written. Check back in a little while."],
   ["account not active", "Finish your profile to start liking people."],
   ["chat_closed", "This chat has ended."],
+  ["she_messages_first", "They chose to send the first message. You can reply once they say hi."],
+  ["media_after_chat", "Photos and voice notes open once you've both sent 3 messages."],
   ["verify_first", "Your selfie is being checked. Likes unlock once you're verified."],
   ["otp_needed", "Please confirm with the code we just sent."],
   ["pick a trusted contact", "Add someone you trust first."],
@@ -375,13 +377,13 @@ export class SupabaseApi implements Api {
     const [o] = await this.sign([{ ...c.other, photos: c.other.photo ? [c.other.photo] : [] }]);
     return { ...c, other: { ...c.other, photo: o.photos[0] ?? null }, messages: await this.msgs(c.messages) };
   }
-  private async send(matchId: string, body: string | null, kind: "text" | "voice", media: string | null): Promise<Msg> {
+  private async send(matchId: string, body: string | null, kind: "text" | "voice", media: string | null, clientId?: string): Promise<Msg> {
     const r = await this.rpc<{ id: string; held: boolean; created_at: string }>("send_message",
-      { p_match: matchId, p_body: body, p_kind: kind, p_media: media }, "Sending");
-    const [m] = await this.msgs([{ id: r.id, mine: true, kind, body, media_path: media, held: r.held, read_at: null, created_at: r.created_at }]);
+      { p_match: matchId, p_body: body, p_kind: kind, p_media: media, p_client_id: clientId ?? null }, "Sending");
+    const [m] = await this.msgs([{ id: r.id, mine: true, kind, body, media_path: media, held: r.held, read_at: null, created_at: r.created_at, client_id: clientId ?? null }]);
     return m;
   }
-  async sendMessage(matchId: string, body: string) { return this.send(matchId, body, "text", null); }
+  async sendMessage(matchId: string, body: string, clientId?: string) { return this.send(matchId, body, "text", null, clientId); }
   async sendVoice(matchId: string, audio: Blob) {
     const id = await this.uid();
     const path = `${id}/${matchId}/${crypto.randomUUID()}.webm`;
@@ -390,12 +392,13 @@ export class SupabaseApi implements Api {
     return this.send(matchId, null, "voice", path);
   }
   async markRead(matchId: string) { await this.rpc("mark_read", { p_match: matchId }); }
+  async touchActive() { await this.rpc("touch_active", {}); }
   async chatEarlier(matchId: string, before: string) {
     const c = await this.rpc<{ messages: (Omit<Msg, "media_url"> & { media_path: string | null })[] }>("chat_open", { p_match: matchId, p_before: before }, "Chat");
     return this.msgs(c.messages);
   }
   onMessages(matchId: string, h: ChatEvents) {
-    type Row = { id: string; sender_id: string; kind: Msg["kind"]; body: string | null; media_path: string | null; held: boolean; read_at: string | null; created_at: string };
+    type Row = { id: string; sender_id: string; kind: Msg["kind"]; body: string | null; media_path: string | null; held: boolean; read_at: string | null; created_at: string; receipt?: boolean };
     let me = "", joined = false, closed = false;
     const ch = this.sb.channel(`chat:${matchId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` }, async (p) => {
@@ -406,7 +409,7 @@ export class SupabaseApi implements Api {
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` }, (p) => {
         const r = p.new as Row;
-        if (me && r.sender_id === me && r.read_at) h.read?.([r.id], r.read_at);   // "Seen" on my messages, live
+        if (me && r.sender_id === me && r.read_at && r.receipt !== false) h.read?.([r.id], r.read_at);   // not when they turned receipts off   // "Seen" on my messages, live
       });
     // subscribe only once we know who "me" is, so our own messages never echo back as theirs
     this.uid().then((u) => {

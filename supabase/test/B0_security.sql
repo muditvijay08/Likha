@@ -93,7 +93,7 @@ select pg_temp.step('member tries to rewrite who liked them', $q$ update public.
 select pg_temp.step('member uploads a photo marked approved', $q$ insert into public.photos (id, user_id, storage_path, position, moderation_status) values ('e7400000-0000-0000-0000-000000000003', auth.uid(), 'f7000000-0000-0000-0000-000000000001/me.jpg', 1, 'approved') $q$);
 select pg_temp.step('member tries to approve it afterwards', $q$ update public.photos set moderation_status = 'approved' where user_id = auth.uid() $q$);
 select pg_temp.denied('member cannot use someone else''s photo file', $q$ insert into public.photos (user_id, storage_path, position) values (auth.uid(), 'f7000000-0000-0000-0000-000000000002/ok.jpg', 2) $q$);
-select pg_temp.step('member sends a message pre-marked read and not held', $q$ insert into public.messages (id, match_id, sender_id, body, held, read_at) values ('e7500000-0000-0000-0000-000000000001', 'e7100000-0000-0000-0000-000000000001', auth.uid(), 'call me 9876543210', false, now()) $q$);
+select pg_temp.denied('member cannot write a message directly (pre-marked read, not held)', $q$ insert into public.messages (id, match_id, sender_id, body, held, read_at) values ('e7500000-0000-0000-0000-000000000001', 'e7100000-0000-0000-0000-000000000001', auth.uid(), 'call me 9876543210', false, now()) $q$);
 select pg_temp.denied('member cannot call server functions', $q$ select public.svc_selfie_auto(auth.uid()) $q$);
 select pg_temp.denied('member cannot read settings directly', $q$ select public.setting('ai') $q$);
 select pg_temp.check('member sees approved photos of others, not rejected ones (storage)', $q$ select array_agg(name) = array['f7000000-0000-0000-0000-000000000002/ok.jpg'] from storage.objects where bucket_id = 'photos' and name like 'f7000000-0000-0000-0000-000000000002/%' $q$);
@@ -107,7 +107,7 @@ select pg_temp.check('tier override, city and activity unchanged', $q$ select ti
 select pg_temp.check('plan end unchanged', $q$ select current_period_end < now() + interval '6 days' from public.subscriptions where id = 'e7200000-0000-0000-0000-000000000001' $q$);
 select pg_temp.check('like unchanged', $q$ select exists (select 1 from public.likes where from_user = 'f7000000-0000-0000-0000-000000000003' and to_user = 'f7000000-0000-0000-0000-000000000001') $q$);
 select pg_temp.check('photo waits for review', $q$ select moderation_status = 'pending' from public.photos where id = 'e7400000-0000-0000-0000-000000000003' $q$);
-select pg_temp.check('message held by the filter and unread', $q$ select held and read_at is null from public.messages where id = 'e7500000-0000-0000-0000-000000000001' $q$);
+select pg_temp.check('no message was written', $q$ select not exists (select 1 from public.messages where id = 'e7500000-0000-0000-0000-000000000001') $q$);
 
 -- ---- team: only through audited functions
 select pg_temp.act_as_team('d7000000-0000-0000-0000-000000000001');

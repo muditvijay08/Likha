@@ -163,8 +163,8 @@ select pg_temp.ok((public.send_like('11111111-1111-1111-1111-111111111111') ->> 
 select pg_temp.ok(exists (select 1 from public.story_events), 'match added to Our Story');
 
 -- 9. Chat and the safety filter -------------------------------------
-insert into public.messages (match_id, sender_id, body) values ((select id from public.matches), auth.uid(), 'Albert Hall at sunset then?');
-insert into public.messages (match_id, sender_id, body) values ((select id from public.matches), auth.uid(), 'call me 9876543210');
+select public.send_message((select id from public.matches), 'Albert Hall at sunset then?');
+select public.send_message((select id from public.matches), 'call me 9876543210');
 select pg_temp.act_as('11111111-1111-1111-1111-111111111111');
 select pg_temp.ok((select count(*) from public.messages) = 1, 'early message with a phone number is held from the other person');
 select pg_temp.act_as('22222222-2222-2222-2222-222222222222');

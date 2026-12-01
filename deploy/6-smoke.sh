@@ -16,7 +16,9 @@ check "schema installed" "$([ "$(q "select to_regclass('public.profiles') is not
 check "every table has row-level security" "$([ "$(q "select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity")" = 0 ] && echo 1)"
 check "visitors can call only the 6 public functions" "$([ "$(q "select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and has_function_privilege('anon', p.oid, 'execute')")" = 6 ] && echo 1)"
 check "server-only functions closed to members" "$([ "$(q "select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'svc\_%' and has_function_privilege('authenticated', p.oid, 'execute')")" = 0 ] && echo 1)"
-check "scheduled jobs set up (15)" "$([ "$(q "select count(*) from cron.job")" -ge 15 ] 2>/dev/null && echo 1)"
+JOBS="kundli-worker readings push kundli-warm gateway-warm kick-tick kick-catchup payment-recheck safety waitlist-sms payouts social-plan social-publish lift-suspensions city-unlocks fraud-scan plan-reminders ai-close-stale tiers crush-expiry retention date-tick why-not-purge cupid-release expire-credits refresh-ages expire-approvals kundli-sweep cron-cleanup"
+missing=$(q "select string_agg(n, ' ') from unnest(string_to_array('$JOBS', ' ')) n where not exists (select 1 from cron.job j where j.jobname = n)")
+check "every scheduled job exists${missing:+ (missing: $missing)}" "$([ -z "$missing" ] && echo 1)"
 check "internal secret in Vault" "$([ "$(q "select count(*) from vault.secrets where name='likha_internal'")" = 1 ] && echo 1)"
 check "an owner exists" "$([ "$(q "select count(*) from public.team_members where role='owner' and active")" -ge 1 ] 2>/dev/null && echo 1)"
 

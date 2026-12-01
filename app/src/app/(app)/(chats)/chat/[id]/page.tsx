@@ -14,7 +14,7 @@ const PAGE = 100;                                           // chat_open returns
 
 /** Server list + anything of mine still in flight, no duplicates, in time order. */
 function merge(server: Msg[], local: Line[]): Line[] {
-  const ids = new Set(server.map((m) => m.id));
+  const ids = new Set(server.flatMap((m) => m.client_id ? [m.id, m.client_id] : [m.id]));   // a line's id is its client id until the server answers
   const inflight = local.filter((m) => (m.pending || m.failed) && !ids.has(m.id));
   return [...server, ...inflight];
 }
@@ -61,7 +61,7 @@ function Chat() {
       api().markRead(id).then(reload).catch(() => {});
     }).catch((e) => setGone(e instanceof Error ? e.message : "Chat not available."));
     const off = api().onMessages(id, {
-      message: (m) => { setLines((l) => l.some((x) => x.id === m.id) ? l : [...l, m]); markReadSoon(); },
+      message: (m) => { setC((x) => x && ({ ...x, they_go_first: false, messages: (x.messages as Line[]).some((y) => y.id === m.id) ? x.messages : [...x.messages, m] })); markReadSoon(); },
       read: (ids, at) => { const set = new Set(ids); setLines((l) => l.map((x) => set.has(x.id) && !x.read_at ? { ...x, read_at: at } : x)); },
       resync,
     });
@@ -92,18 +92,18 @@ function Chat() {
   const deliver = useCallback((tmp: string, body: string) => {
     queue.current = queue.current.then(async () => {
       try {
-        const m = await api().sendMessage(id, body);
+        const m = await api().sendMessage(id, body, tmp);          // the same id on a retry, so the server never stores it twice
         setLines((l) => l.map((x) => x.id === tmp ? m : x));
       } catch (e) {
         setLines((l) => l.map((x) => x.id === tmp ? { ...x, pending: false, failed: true } : x));
-        setError(e instanceof Error ? e.message : "Not sent. Tap the message to try again.");
+        setError(e instanceof Error ? e.message : "Not sent. Try again.");
       }
     });
   }, [id, setLines, setError]);
   const send = () => {
     const body = text.trim(); if (!body) return;
     setText(""); setError(null);
-    const tmp = `tmp-${crypto.randomUUID()}`;
+    const tmp = crypto.randomUUID();
     setLines((l) => [...l, { id: tmp, mine: true, kind: "text", body, media_url: null, held: false, read_at: null, created_at: new Date().toISOString(), pending: true }]);
     deliver(tmp, body);
   };
@@ -127,6 +127,7 @@ function Chat() {
   const getOpeners = () => run(async () => { setOpeners(await api().openers(id)); await reload(); tried("cupid_opener", "Cupid openers"); });
   const record = async () => {
     if (rec) { rec.stop(); return; }
+    if (!c?.media_ok) { setError("Voice notes open once you've both sent 3 messages."); return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const r = new MediaRecorder(stream); const parts: Blob[] = [];
@@ -152,7 +153,7 @@ function Chat() {
         <Link href={`/profile/${c.other.id}`} className="row" style={{ gap: 10, flex: 1, minWidth: 0, color: "var(--ink)", textDecoration: "none" }}>
           <Avatar name={c.other.first_name} photo={c.other.photo} size={40} />
           <span className="stack" style={{ gap: 0 }}><strong style={{ fontSize: 15 }}>{c.other.first_name} <SampleTag on={c.other.is_sample} /></strong>
-            <span style={{ fontSize: 12, color: "#1F5E49" }}>{c.jodi_score != null ? `${c.jodi_score}% match` : "Matched"}</span></span>
+            <span style={{ fontSize: 12, color: "#1F5E49" }}>{c.jodi_score != null ? `Jodi Score ${c.jodi_score}/100` : "Matched"}</span></span>
         </Link>
         <Link href={`/safety/report?user=${c.other.id}&match=${c.match_id}`} aria-label="More options" className="tip tip-r" data-tip="Unmatch, block or report"
           style={{ width: 40, height: 40, borderRadius: 999, background: "#FFF8EF", color: "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -168,11 +169,15 @@ function Chat() {
         </Link>
       )}
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8, padding: "14px 16px", justifyContent: "flex-end" }} aria-live="polite">
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8, padding: "14px 16px", justifyContent: "flex-end" }}>
         {older !== "none" && <button type="button" className="btn sm outline" style={{ alignSelf: "center" }} disabled={older === "loading"} onClick={loadOlder}>
           {older === "loading" ? "Loading…" : "Load earlier messages"}</button>}
-        {c.messages.length === 0 && <div className="empty" style={{ padding: 12 }}><strong>Say hi to {c.other.first_name}</strong><span className="sub">A question about their prompts works better than &quot;hey&quot;.</span></div>}
-        <Lines lines={c.messages as Line[]} onRetry={retry} />
+        {c.messages.length === 0 && (c.they_go_first
+          ? <div className="empty" style={{ padding: 12 }}><strong>{c.other.first_name} sends the first message</strong><span className="sub">They chose to say hi first. You can reply as soon as they do.</span></div>
+          : <div className="empty" style={{ padding: 12 }}><strong>Say hi to {c.other.first_name}</strong><span className="sub">A question about their prompts works better than &quot;hey&quot;.</span></div>)}
+        <div role="log" aria-label={`Messages with ${c.other.first_name}`} aria-busy={older === "loading"} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <Lines lines={c.messages as Line[]} other={c.other.first_name} onRetry={retry} />
+        </div>
         <div ref={end} style={{ scrollMarginBottom: 240 }} />
       </div>
 
@@ -186,7 +191,8 @@ function Chat() {
           ))}
         </div>
         <ErrorNote error={error} />
-        {c.open ? (
+        {c.open && c.they_go_first ? <div className="note" style={{ margin: "0 16px 10px" }}>Waiting for {c.other.first_name} to say hi. They chose to send the first message.</div>
+        : c.open ? (
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="row" style={{ gap: 8, padding: "10px 12px", background: "#fff", borderTop: "1px solid #EBE6DF" }}>
             <button type="button" onClick={() => setSheet(true)} aria-label={`Cupid suggestions, ${price(prices, "cupid_opener", 15)} credits`}
               style={{ height: 44, padding: "0 12px", flex: "none", borderRadius: 999, background: "var(--rose-soft)", border: "1px solid #FFD2BC", color: "var(--rose-ink)", font: "700 12px var(--sans)" }}>Cupid</button>
@@ -229,7 +235,7 @@ function Chat() {
 }
 
 /** The conversation. Memoised so typing in the box doesn't redraw every message. */
-const Lines = memo(function Lines({ lines, onRetry }: { lines: Line[]; onRetry(m: Line): void }) {
+const Lines = memo(function Lines({ lines, other, onRetry }: { lines: Line[]; other: string; onRetry(m: Line): void }) {
   const days = useMemo(() => lines.map((m) => day(m.created_at)), [lines]);
   const last = lines.at(-1);
   return <>
@@ -237,13 +243,13 @@ const Lines = memo(function Lines({ lines, onRetry }: { lines: Line[]; onRetry(m
       <div key={m.id} style={{ display: "contents" }}>
         {(i === 0 || days[i - 1] !== days[i]) &&
           <span style={{ alignSelf: "center", fontSize: 11, color: "var(--muted)", padding: "4px 10px", borderRadius: 999, background: "#FFF8EF" }}>{days[i]}</span>}
-        <div onClick={m.failed ? () => onRetry(m) : undefined} role={m.failed ? "button" : undefined} aria-label={m.failed ? `Not sent: ${m.body}. Tap to try again` : undefined}
-          style={{ alignSelf: m.mine ? "flex-end" : "flex-start", maxWidth: "75%", padding: "10px 14px", fontSize: 14, lineHeight: 1.4, cursor: m.failed ? "pointer" : undefined,
+        <div style={{ alignSelf: m.mine ? "flex-end" : "flex-start", maxWidth: "75%", padding: "10px 14px", fontSize: 14, lineHeight: 1.4,
           borderRadius: m.mine ? "18px 18px 6px 18px" : "18px 18px 18px 6px", background: m.mine ? "var(--saffron)" : "#fff", border: m.mine ? 0 : "1px solid var(--line)",
           opacity: m.held || m.pending ? 0.6 : 1, outline: m.failed ? "2px solid var(--red)" : undefined }}>
+          <span className="sr">{m.mine ? "You" : other} said, {new Date(m.created_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}: </span>
           {m.kind === "voice" ? (m.media_url ? <audio controls src={m.media_url} style={{ height: 32, maxWidth: 220 }} aria-label="Voice note" /> : "Voice note") : m.body}
         </div>
-        {m.failed && <span style={{ alignSelf: "flex-end", fontSize: 11, color: "var(--red)" }}>Not sent · tap to try again</span>}
+        {m.failed && <button type="button" onClick={() => onRetry(m)} className="btn text sm" style={{ alignSelf: "flex-end", fontSize: 12, color: "var(--red)", padding: "2px 4px", minHeight: 0 }}>Not sent. Try again</button>}
         {m.held && <span style={{ alignSelf: "flex-end", fontSize: 11, color: "var(--red)" }}>Not delivered: no numbers or links in the first few messages, for everyone&apos;s safety.</span>}
       </div>
     ))}

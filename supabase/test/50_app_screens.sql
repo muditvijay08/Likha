@@ -55,7 +55,7 @@ select pg_temp.check('H1 app_home: name, Jaipur with coordinates, balance', $q$s
   and (h -> 'city' ->> 'lat') is not null and (h ->> 'balance')::int >= 100 from (select public.app_home() h) x$q$);
 select pg_temp.check('D1 discover_cards: Aarav first (82), Kabir second; Pune member not shown', $q$select d -> 0 ->> 'first_name' = 'Aarav' and d -> 1 ->> 'first_name' = 'Kabir'
   and jsonb_array_length(d) = 2 from (select public.discover_cards(10, 0) d) x$q$);
-select pg_temp.check('D3 discover_count: 2 in Jaipur, 3 with Any city', $q$select public.discover_count() = 2 and public.discover_count(true) = 3$q$);
+select pg_temp.check('D3 discover_count: 2 in Jaipur, still 2 with Any city (Pune is not live yet, so nobody there can reply)', $q$select public.discover_count() = 2 and public.discover_count(true) = 2$q$);
 select pg_temp.step('D3 filter: Marathi speakers only', $q$update public.preferences set languages = '{Marathi}' where user_id = 'd0000000-0000-0000-0000-000000000001'$q$);
 select pg_temp.check('D3 nobody speaks Marathi', $q$select public.discover_count() = 0$q$);
 select pg_temp.step('D3 reset languages, require a voice intro', $q$update public.preferences set languages = '{}', has_voice_intro = true where user_id = 'd0000000-0000-0000-0000-000000000001'$q$);

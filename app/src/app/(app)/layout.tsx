@@ -34,6 +34,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     else if (s.status === "deleted") api().signOut().then(() => router.replace("/start"));
     else router.replace(resumePath(s) === "/home" ? "/bonus" : resumePath(s));
   }, [s, ready, router]);
+  // stay in Discover while using the app: on open, and whenever the app comes back to the front (the server throttles to 5 minutes)
+  useEffect(() => {
+    if (!ready) return;
+    const touch = () => { if (document.visibilityState === "visible") api().touchActive().catch(() => {}); };
+    touch();
+    document.addEventListener("visibilitychange", touch);
+    return () => document.removeEventListener("visibilitychange", touch);
+  }, [ready]);
   if (!ready) return <main className="app" aria-busy="true"><div className="app-body"><div className="skel" style={{ height: 120 }} /></div></main>;
   return (
     <AppProvider>

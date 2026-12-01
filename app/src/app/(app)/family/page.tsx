@@ -53,6 +53,18 @@ function Family() {
         </section>
       )}
 
+      {s && (s.about_me?.length ?? 0) > 0 && (
+        <section aria-label="Family pages about you" className="stack" style={{ gap: 10 }}>
+          <h2 className="h2" style={{ margin: 0, fontSize: 18 }}>About you</h2>
+          {s.about_me!.map((r) => (
+            <div key={r.id} className="card row" style={{ gap: 10, justifyContent: "space-between" }}>
+              <span style={{ fontSize: 14 }}><strong>{r.by}</strong>&apos;s family can see your profile and kundli match · {r.views} {r.views === 1 ? "view" : "views"}</span>
+              <button type="button" className="btn sm ghost" disabled={busy} onClick={() => run(async () => { await api().familyShareRevoke(r.id); toast("Stopped. The link no longer opens."); await load(); })}>Stop</button>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section aria-label="Share" className="stack" style={{ gap: 10 }}>
         <button type="button" className="rowlink" disabled={busy} onClick={() => create()} style={{ textAlign: "left", font: "inherit" }}>
           <span className="t"><strong>Share my own page</strong><span>Your profile and kundli summary, for your family</span></span><span aria-hidden="true">→</span>

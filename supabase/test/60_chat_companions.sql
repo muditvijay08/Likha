@@ -48,18 +48,18 @@ select pg_temp.check('send a message', $q$select not (public.send_message('ee000
 select pg_temp.check('a phone number early on is held (only the sender sees it)', $q$select (public.send_message('ee000000-0000-0000-0000-000000000001', 'call me 9829012345') ->> 'held')::boolean$q$);
 select pg_temp.denied('empty message refused', $q$select public.send_message('ee000000-0000-0000-0000-000000000001', '   ')$q$);
 select pg_temp.denied('voice note must live in my folder for this match', $q$select public.send_message('ee000000-0000-0000-0000-000000000001', null, 'voice', 'someone/else.webm')$q$);
-select pg_temp.step('voice note in my match folder', $q$select public.send_message('ee000000-0000-0000-0000-000000000001', null, 'voice', 'e0000000-0000-0000-0000-000000000001/ee000000-0000-0000-0000-000000000001/v1.webm')$q$);
-select pg_temp.check('Riya sees all three of her messages', $q$select jsonb_array_length(public.chat_open('ee000000-0000-0000-0000-000000000001') -> 'messages') = 3$q$);
+select pg_temp.denied('voice notes and photos wait until both have sent 3 messages (part 40)', $q$select public.send_message('ee000000-0000-0000-0000-000000000001', null, 'voice', 'e0000000-0000-0000-0000-000000000001/ee000000-0000-0000-0000-000000000001/v1.webm')$q$);
+select pg_temp.check('Riya sees both of her messages', $q$select jsonb_array_length(public.chat_open('ee000000-0000-0000-0000-000000000001') -> 'messages') = 2$q$);
 select pg_temp.act_as('e0000000-0000-0000-0000-000000000002');
-select pg_temp.check('Aarav sees two (held one hidden), none marked mine', $q$select jsonb_array_length(m) = 2 and not (m -> 0 ->> 'mine')::boolean
+select pg_temp.check('Aarav sees one (held one hidden), none marked mine', $q$select jsonb_array_length(m) = 1 and not (m -> 0 ->> 'mine')::boolean
   from (select public.chat_open('ee000000-0000-0000-0000-000000000001') -> 'messages' m) x$q$);
 select pg_temp.check('Aarav got one notification for the burst (part 38)', $q$select count(*) = 1 from public.notifications where user_id = 'e0000000-0000-0000-0000-000000000002' and type = 'message'$q$);
-select pg_temp.check('mark_read marks 2', $q$select public.mark_read('ee000000-0000-0000-0000-000000000001') = 2$q$);
+select pg_temp.check('mark_read marks 1', $q$select public.mark_read('ee000000-0000-0000-0000-000000000001') = 1$q$);
 select pg_temp.step('Aarav replies', $q$select public.send_message('ee000000-0000-0000-0000-000000000001', 'Train, always.')$q$);
 select pg_temp.act_as('e0000000-0000-0000-0000-000000000003');
 select pg_temp.denied('Kabir cannot open their chat', $q$select public.chat_open('ee000000-0000-0000-0000-000000000001')$q$);
 select pg_temp.denied('Kabir cannot send into it', $q$select public.send_message('ee000000-0000-0000-0000-000000000001', 'hi')$q$);
-select pg_temp.denied('Raw insert into messages is checked by policy', $q$insert into public.messages (match_id, sender_id, body) values ('ee000000-0000-0000-0000-000000000001','e0000000-0000-0000-0000-000000000003','x')$q$);
+select pg_temp.denied('Raw insert into messages is refused (only send_message writes)', $q$insert into public.messages (match_id, sender_id, body) values ('ee000000-0000-0000-0000-000000000001','e0000000-0000-0000-0000-000000000003','x')$q$);
 
 \echo ======================= E1 Guru Ji =======================
 select pg_temp.act_as('e0000000-0000-0000-0000-000000000001');

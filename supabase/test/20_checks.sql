@@ -101,7 +101,7 @@ select pg_temp.act_as('a0000000-0000-0000-0000-000000000002');
 select pg_temp.check('D5     Rohan sees the like for free', $q$select exists (select 1 from public.likes where to_user = auth.uid())$q$);
 select pg_temp.check('M1     like back = match', $q$select (public.send_like('a0000000-0000-0000-0000-000000000001')->>'matched')::boolean$q$);
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000001');
-select pg_temp.step('M3     send a message', $q$insert into public.messages (match_id, sender_id, body) values ((select id from public.matches limit 1), auth.uid(), 'Hi Rohan!')$q$);
+select pg_temp.step('M3     send a message', $q$select public.send_message((select id from public.matches limit 1), 'Hi Rohan!')$q$);
 select pg_temp.step('M5     unlock Golden Hours (17 cr at Graha, 19 base)', $q$select public.spend_on('golden_hours','match',(select id::text from public.matches limit 1),'gh1')$q$);
 select pg_temp.act_as_server();
 select pg_temp.step('W2     buy 600-credit pack (Razorpay webhook)', $q$select private.record_payment('a0000000-0000-0000-0000-000000000001','pack','best',49900,'o1','p1','captured','upi','{}')$q$);
