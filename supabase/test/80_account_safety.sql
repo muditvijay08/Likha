@@ -90,7 +90,7 @@ select pg_temp.check('share view: with Isha... (now Ishita), Priya as contact', 
 select pg_temp.act_as_server();
 select pg_temp.check('worker run 1: reminds Varun (no alert yet)', $q$select (r ->> 'reminded')::int = 1 and jsonb_array_length(r -> 'alerts') = 0 from (select public.svc_due_checkins() r) x$q$);
 select pg_temp.check('a check-in notification with a link', $q$select count(*) = 1 from public.notifications where type = 'checkin' and data ->> 'link' like '/checkin/%'$q$);
-select pg_temp.check('worker run 2: 15 min after check-in time, Priya is alerted', $q$select r -> 'alerts' -> 0 -> 'contacts' -> 0 ->> 'phone' = '+919414055302' from (select public.svc_due_checkins() r) x$q$);
+select pg_temp.check('worker run 2: 15 min after check-in time, an SMS to Priya is queued (part 41)', $q$select (r ->> 'queued')::int = 1 from (select public.svc_due_checkins() r) x$q$);
 select pg_temp.act_as('a1000000-0000-0000-0000-000000000002');
 create temp table ds2 as select public.share_date(null, 'Cafe', now(), now() + interval '2 hours', array(select id from public.trusted_contacts where user_id = 'a1000000-0000-0000-0000-000000000002')) id;
 select pg_temp.check('"Still out": check-in moves an hour later', $q$select (public.date_checkin((select id from ds2), 'later') ->> 'checkin_at')::timestamptz > now() + interval '2 hours 50 minutes'$q$);

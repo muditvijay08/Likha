@@ -142,7 +142,7 @@ insert into public.date_shares (user_id, place, starts_at, checkin_at, contact_i
 values ('f5000000-0000-0000-0000-000000000006', 'Cafe', now() - interval '2 hours', now() - interval '20 minutes', array['e6000000-0000-0000-0000-000000000001']::uuid[], 'reminded');
 select pg_temp.check('20 minutes late: no alert yet (setting 30)', $q$ select jsonb_array_length(public.svc_due_checkins() -> 'alerts') = 0 $q$);
 update public.date_shares set checkin_at = now() - interval '31 minutes';
-select pg_temp.check('31 minutes late: trusted contact alerted', $q$ select jsonb_array_length(public.svc_due_checkins() -> 'alerts') = 1 $q$);
+select pg_temp.check('31 minutes late: trusted contact alert queued', $q$ select (public.svc_due_checkins() ->> 'queued')::int = 1 $q$);
 
 -- ---- selfie
 select pg_temp.check('good selfie passes', $q$ select public.svc_selfie_result('f5000000-0000-0000-0000-000000000004', 0.93, true) ->> 'status' = 'passed' $q$);

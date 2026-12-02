@@ -116,6 +116,10 @@ export interface Team { can_manage: boolean; me: string; members: TeamMember[]; 
 export interface AuditRow { id: number; at: string; actor_type: string; who: string; action: string; target_type: string | null; target_id: string | null; reason: string | null;
   before: unknown; after: unknown }
 
+export interface SafetyNow {
+  urgent_open: number; sos_live: number; alerts_failed: number; alerts_pending: number;
+  recent: { id: number; kind: string; audience: "team" | "contacts"; summary: string; created_at: string; sent: boolean; failed: boolean; error: string | null }[];
+}
 export interface AdminApi {
   readonly demo: boolean;
   sendCode(email: string): Promise<void>;
@@ -136,6 +140,9 @@ export interface AdminApi {
   testModel(model: string): Promise<TestResult>;
   // daily work
   overview(): Promise<Overview>;
+  /** Part 41: urgent cases, live SOS and safety alerts that failed to reach anyone. */
+  safetyNow(): Promise<SafetyNow>;
+  safetyAlertHandled(id: number, note: string): Promise<void>;
   users(query: string, filter: string): Promise<UserList>;
   user(id: string): Promise<UserDetail>;
   adjustCredits(user: string, delta: number, reason: string): Promise<number>;

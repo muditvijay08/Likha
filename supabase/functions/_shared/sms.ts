@@ -1,6 +1,6 @@
 // SMS through MSG91 (the same account that sends login OTPs). DLT rules in India need a pre-approved template:
 // MSG91_SAFETY_TEMPLATE_ID is the Flow template for the date-safety alert, with variables name, place, time, link.
-// Secrets: MSG91_AUTH_KEY, MSG91_SAFETY_TEMPLATE_ID.
+// Secrets: MSG91_AUTH_KEY, MSG91_SAFETY_TEMPLATE_ID; MSG91_TEAM_TEMPLATE_ID (variable: text) for the on-call phone.
 import { key } from "./keys.ts";
 
 /** "+91 94140 55302" -> "919414055302". Anything that isn't an Indian mobile returns null (we never guess). */
@@ -34,4 +34,17 @@ export async function sendSafetySms(a: SafetyAlert, fetcher: typeof fetch = fetc
     if (res.ok) sent++; else skipped++;
   }
   return { sent, skipped };
+}
+
+/** One SMS to the on-call safety phone (LIKHA_SAFETY_PHONE). DLT template MSG91_TEAM_TEMPLATE_ID with one variable, text. */
+export async function sendTeamSms(phone: string, text: string, fetcher: typeof fetch = fetch): Promise<boolean> {
+  const authKey = key("MSG91_AUTH_KEY"), template = key("MSG91_TEAM_TEMPLATE_ID");
+  if (!authKey || !template) throw new Error("MSG91 team template is not set up");
+  const mobile = indianMobile(phone);
+  if (!mobile) throw new Error("LIKHA_SAFETY_PHONE is not an Indian mobile number");
+  const res = await fetcher("https://control.msg91.com/api/v5/flow", {
+    method: "POST", headers: { "content-type": "application/json", authkey: authKey }, signal: AbortSignal.timeout(10_000),
+    body: JSON.stringify({ template_id: template, short_url: "0", recipients: [{ mobiles: mobile, text: `Likha urgent: ${text}`.slice(0, 160) }] }),
+  });
+  return res.ok;
 }

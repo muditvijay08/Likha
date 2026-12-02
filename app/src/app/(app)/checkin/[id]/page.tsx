@@ -24,8 +24,10 @@ export default function Checkin() {
   const start = new Date(d.starts_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
   if (d.status === "ok") return <div className="app-body pad" style={{ gap: 14, justifyContent: "center" }}><h1 className="h1">Glad you&apos;re okay</h1><p className="sub">We won&apos;t alert {who}. Have a lovely evening.</p><Link className="btn" href="/home">Back to Home</Link></div>;
-  if (d.status === "help" || d.status === "alerted") return <div className="app-body pad" style={{ gap: 14 }}><h1 className="h1">{d.status === "help" ? "Help is on the way" : `We alerted ${who}`}</h1>
-    <p className="sub">{d.status === "help" ? `Call 112 if you're in danger. We've let our safety team know.` : `${who} got an SMS asking them to call you.`}</p>
+  if (d.status === "help" || d.status === "alerted") return <div className="app-body pad" style={{ gap: 14 }}><h1 className="h1">{d.status === "help" ? "Help is on the way" : d.contacts_texted ? `We alerted ${who}` : `We're alerting ${who}`}</h1>
+    <p className="sub">{d.contacts_texted ? `Call 112 if you're in danger. ${who} got an SMS asking them to call you, and our safety team knows.`
+      : d.contacts_pending ? `Call 112 if you're in danger. We're sending ${who} an SMS now, and our safety team knows.`
+      : `Call 112 if you're in danger. Our safety team knows. Call ${who} yourself too if you can.`}</p>
     <a className="btn" href="tel:112" style={{ background: "var(--red)", color: "#fff" }}>Call 112</a>
     <button type="button" className="btn ghost" onClick={() => answer("ok")}>I&apos;m okay now</button></div>;
   return (

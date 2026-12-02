@@ -1,7 +1,46 @@
 "use client";
 // I1 + I3: what needs a person today, and how the app is doing.
+import { useCallback, useEffect, useState } from "react";
 import { Kpi, Page, Status, ago, rupees, useLoad } from "@/components/ui";
 import { api } from "@/lib/api";
+import type { SafetyNow } from "@/lib/types";
+
+/** Urgent safety, refreshed every 30 seconds while the console is open. Alerts also go to the team channel and on-call phone. */
+function SafetyPanel() {
+  const [s, setS] = useState<SafetyNow | null>(null);
+  const [note, setNote] = useState<Record<number, string>>({});
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(() => api().safetyNow().then((x) => { setS(x); setErr(null); }).catch((e: Error) => setErr(e.message)), []);
+  useEffect(() => { load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
+  useEffect(() => {
+    const n = (s?.urgent_open ?? 0) + (s?.sos_live ?? 0) + (s?.alerts_failed ?? 0);
+    document.title = n ? `(${n}) Urgent · Likha Admin` : "Likha Admin";
+  }, [s]);
+  if (err) return <div className="note warn">Safety panel: {err}</div>;
+  if (!s) return null;
+  const calm = !s.urgent_open && !s.sos_live && !s.alerts_failed;
+  const failed = s.recent.filter((a) => a.failed && !a.sent);
+  return (
+    <section className="stack" aria-label="Safety now" aria-live="polite">
+      <h2>Safety now</h2>
+      <div className="kpis">
+        <Kpi k="Urgent cases" v={s.urgent_open} s={s.urgent_open ? "open, answer first" : "none open"} alert={s.urgent_open > 0} href="/moderation" />
+        <Kpi k="SOS live" v={s.sos_live} s="sharing location now" alert={s.sos_live > 0} />
+        <Kpi k="Alerts not delivered" v={s.alerts_failed} s={s.alerts_pending ? `${s.alerts_pending} still trying` : "last 7 days"} alert={s.alerts_failed > 0} />
+      </div>
+      {calm && <span className="small">Nothing urgent. This panel refreshes every 30 seconds.</span>}
+      {failed.map((a) => (
+        <div key={a.id} className="card stack" style={{ gap: 8, borderColor: "var(--red, #c62828)" }}>
+          <strong>{a.audience === "contacts" ? "Trusted contacts were not texted" : "Team alert not delivered"}: {a.summary}</strong>
+          <span className="small">{ago(a.created_at)} · {a.error ?? "unknown error"}. Call the member or their contact, then note what you did.</span>
+          <div className="row" style={{ gap: 8 }}>
+            <input aria-label="What you did" placeholder="e.g. Called her sister, she is safe" value={note[a.id] ?? ""} onChange={(e) => setNote({ ...note, [a.id]: e.target.value })} style={{ flex: 1 }} />
+            <button type="button" className="btn sm" disabled={!note[a.id]?.trim()} onClick={() => api().safetyAlertHandled(a.id, note[a.id]).then(load).catch((e: Error) => setErr(e.message))}>Mark handled</button>
+          </div>
+        </div>))}
+    </section>
+  );
+}
 
 export default function Dashboard() {
   const { data: o, err } = useLoad(() => api().overview());
@@ -13,6 +52,7 @@ export default function Dashboard() {
   const change = t.signups_yesterday ? Math.round(((t.signups - t.signups_yesterday) / t.signups_yesterday) * 100) : null;
   return (
     <Page title="Dashboard" sub={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}>
+      <SafetyPanel />
       <section className="stack" aria-label="Needs a person">
         <h2>Needs a person</h2>
         <div className="kpis">

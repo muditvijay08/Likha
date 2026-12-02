@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { BirthInput, EngineCheck } from "./types";
-import type { AdminApi, Ai, Keys, Me, MfaState, Model, TestResult, Overview, UserList, UserDetail, ModAction, TokenInfo, ReportRow, ReportDetail, Appeal,
+import type { AdminApi, SafetyNow, Ai, Keys, Me, MfaState, Model, TestResult, Overview, UserList, UserDetail, ModAction, TokenInfo, ReportRow, ReportDetail, Appeal,
   SelfieQueue, AdminEvent, AdminEventStatus, EventInsights, Payments, ReadingRow, ReadingContent, Tickets, Ticket, Grievances, GrievanceReport, DataRequest, Maasi, Candidate,
   SettingValue, SettingVersion, Cities, CupidAdmin, AiSpend, Fraud, Health, Team, AuditRow,
   Pricing, Catalog, Flag, Consents, Content, AppString, Security, AiCeo, Verification, PhotoQueue, SecurityAudit, PushStats, Social, SocialPlatform } from "./types";
@@ -69,6 +69,8 @@ export class SupabaseAdmin implements AdminApi {
 
   // ---------------------------------------------------------------- daily work
   async overview() { return this.rpc<Overview>("admin_overview"); }
+  async safetyNow() { return this.rpc<SafetyNow>("admin_safety_now"); }
+  async safetyAlertHandled(id: number, note: string) { await this.rpc("admin_safety_alert_handled", { p_id: id, p_note: note }); }
   async users(query: string, filter: string) { return this.rpc<UserList>("admin_users", { p_query: query || null, p_filter: filter }); }
   async user(id: string) { return this.rpc<UserDetail>("admin_user", { p_user: id }); }
   async adjustCredits(user: string, delta: number, reason: string) { return this.rpc<number>("admin_adjust_credits", { p_user: user, p_delta: delta, p_reason: reason }); }

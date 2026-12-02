@@ -144,3 +144,28 @@ select pg_temp.check('a failed kundli waits before the next try', $q$select pg_t
 select pg_temp.check('and isn''t picked up again straight away', $q$select not exists (select 1 from public.svc_kundli_claim(5) c where c.user_id = 'f5000000-0000-0000-0000-000000000003')$q$);
 update private.kundli_jobs set status = 'failed' where user_id = 'f5000000-0000-0000-0000-000000000003';
 select pg_temp.check('the daily sweep re-queues failed kundlis', $q$select private.kundli_sweep() >= 1$q$);
+
+\echo ======================= Part 41: urgent alerts =======================
+select pg_temp.act_as_server();
+delete from private.safety_alerts;
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.step('Tara reports Yash for an unsafe meeting', $q$select public.report_user('f5000000-0000-0000-0000-000000000002', 'unsafe_meeting', 'followed me home')$q$);
+select pg_temp.act_as_server();
+select pg_temp.check('the team is alerted straight away', $q$select pg_temp.n('select count(*) from private.safety_alerts where kind = ''urgent_report'' and audience = ''team''') = 1$q$);
+insert into public.trusted_contacts (id, user_id, name, phone, relation) values ('7c500000-0000-0000-0000-000000000001', 'f5000000-0000-0000-0000-000000000001', 'Didi', '+919414000001', 'sister');
+insert into public.date_shares (id, user_id, place, starts_at, checkin_at, contact_ids) values
+  ('d5500000-0000-0000-0000-000000000001', 'f5000000-0000-0000-0000-000000000001', 'Tapri, C-Scheme', now() - interval '30 minutes', now() + interval '1 hour', array['7c500000-0000-0000-0000-000000000001'::uuid]);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.step('Tara presses SOS during her shared date', $q$select public.sos_start(null, 26.9, 75.8, false)$q$);
+select pg_temp.act_as_server();
+select pg_temp.check('the team hears about the SOS', $q$select pg_temp.n('select count(*) from private.safety_alerts where kind = ''sos''') = 1$q$);
+select pg_temp.check('...and Didi''s SMS is queued instead of being cancelled', $q$select pg_temp.n('select count(*) from private.safety_alerts where kind = ''share_help'' and audience = ''contacts'' and payload -> ''contacts'' -> 0 ->> ''phone'' = ''+919414000001''') = 1$q$);
+select pg_temp.check('the worker claims contacts first', $q$select public.svc_safety_alerts_claim(1) -> 0 ->> 'audience' = 'contacts'$q$);
+select public.svc_safety_alert_done((select id from private.safety_alerts where audience = 'contacts' limit 1), false, 'MSG91 down');
+select pg_temp.check('a failed SMS is kept for a retry', $q$select pg_temp.n('select count(*) from private.safety_alerts where audience = ''contacts'' and sent_at is null and failed_at is null and next_try_at > now()') = 1$q$);
+update private.safety_alerts set attempts = 6 where audience = 'contacts';
+select public.svc_safety_alert_done((select id from private.safety_alerts where audience = 'contacts' limit 1), false, 'MSG91 down');
+select pg_temp.check('after 6 tries it shows as failed for the team', $q$select pg_temp.n('select count(*) from private.safety_alerts where failed_at is not null') = 1$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-0000000000a1', 'aal2');
+select pg_temp.check('Admin sees the failed alert and the urgent case', $q$select (s ->> 'alerts_failed')::int = 1 and (s ->> 'urgent_open')::int >= 1 and (s ->> 'sos_live')::int = 1 from (select public.admin_safety_now() s) x$q$);
+select pg_temp.step('the team marks it handled by phone', $q$select public.admin_safety_alert_handled(pg_temp.n('select id from private.safety_alerts where failed_at is not null'), 'Called Didi, Tara is safe')$q$);

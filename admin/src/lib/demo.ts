@@ -1,5 +1,5 @@
 // Demo admin: everything lives in this browser. Any team email works, codes are 123456. Mirrors the database rules in part 14.
-import type { AdminApi, Ai, Feature, KeySlot, Keys, Me, MfaState, Model, TestResult, ModAction, Overview, UserList, Payments, Tickets, Grievances, GrievanceReport } from "./types";
+import type { AdminApi, SafetyNow, Ai, Feature, KeySlot, Keys, Me, MfaState, Model, TestResult, ModAction, Overview, UserList, Payments, Tickets, Grievances, GrievanceReport } from "./types";
 import { candidates, maasiMembers, nextSunday, seedEvents, seedOps, shortId, userDetail, type Ops } from "./demo-ops";
 import type { AdminEvent, AdminEventStatus, EventInsights } from "./types";
 import { PERMISSIONS, seedGrowth, type Growth } from "./demo-growth";
@@ -44,6 +44,8 @@ const SLOTS: Slot[] = [
   ["TURNSTILE_SITE_KEY", "any", "Website", "Cloudflare Turnstile site key", "cloudflare", true, false, false, "Cloudflare > Turnstile > add likha.in. Safe to show: the website uses it to draw the check."],
   ["TURNSTILE_SECRET_KEY", "any", "Website", "Cloudflare Turnstile secret key", "cloudflare", false, true, true, "Same Turnstile widget. Until both are set, the waitlist relies on the per-IP limit only."],
   ["LIKHA_ALERT_WEBHOOK", "any", "Alerts", "Team alert webhook (Slack / Google Chat)", null, false, true, true, "AI spend and safety alerts"],
+  ["LIKHA_SAFETY_PHONE", "any", "Alerts", "On-call safety phone", null, false, false, false, "Indian mobile that gets an SMS for every urgent case (SOS, under-18, unsafe meeting, missed check-in)"],
+  ["MSG91_TEAM_TEMPLATE_ID", "any", "SMS", "MSG91 team alert template id (DLT)", "msg91", false, false, false, "DLT template with one variable, text. Used to text the on-call phone"],
 ];
 const M = (model: string, provider: Model["provider"], kind: Model["kind"], label: string, input: number, output: number, per_image: number | null, note: string | null, active = true) =>
   ({ model, provider, kind, label, input, output, per_image, note, active, verified_at: null, test_note: null }) as Omit<Model, "key_set" | "used_by">;
@@ -208,6 +210,13 @@ export class DemoAdmin implements AdminApi {
   private opsEdit<T>(fn: (o: Ops) => T): T { this.owner(); const d = this.load(); d.ops ??= seedOps(); const r = fn(d.ops); this.save(d); return r; }
   private note(n: string, what = "a short note") { if (!n || !n.trim()) throw new Error(`Add ${what}.`); }
 
+  async safetyNow(): Promise<SafetyNow> {
+    await wait();
+    return { urgent_open: 1, sos_live: 0, alerts_failed: 1, alerts_pending: 0, recent: [
+      { id: 2, kind: "missed_checkin", audience: "contacts", summary: "Sample: Kavya missed a date check-in", created_at: new Date(Date.now() - 9e5).toISOString(), sent: false, failed: true, error: "MSG91 is not set up" },
+      { id: 1, kind: "urgent_report", audience: "team", summary: "Sample: Urgent report: under 18", created_at: new Date(Date.now() - 36e5).toISOString(), sent: true, failed: false, error: null }] };
+  }
+  async safetyAlertHandled() { await wait(); }
   async overview(): Promise<Overview> {
     await wait(120); const o = this.ops();
     return { queues: { reports: o.reports.filter((r) => r.status === "open").length, reports_urgent: o.reports.filter((r) => r.status === "open" && r.priority === "urgent").length,

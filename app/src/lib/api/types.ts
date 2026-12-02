@@ -229,7 +229,9 @@ export interface NotifPrefs { kick_time: string; new_likes: boolean; matches: bo
 export interface TrustedContact { id: string; name: string; phone: string; relation: string | null }
 export type ReportReason = "fake_profile" | "harassment" | "inappropriate_photos" | "scam" | "under_18" | "unsafe_meeting" | "other";
 export interface DateShare { id: string; place: string; starts_at: string; checkin_at: string; status: string; match_id: string | null; with: string | null;
-  contacts: TrustedContact[]; alert_after_minutes: number }
+  contacts: TrustedContact[]; alert_after_minutes: number;
+  /** Part 41: the SMS to trusted contacts went out / is still being sent (retried for about an hour). */
+  contacts_texted?: boolean; contacts_pending?: boolean }
 export interface Notice { id: number; type: string; title: string; body: string; data: { link?: string; discount?: number }; read: boolean; created_at: string; group: "likes" | "readings" | "account" }
 export interface History {
   plans: { id: string; key: string; label: string; price_paise: number; interval: string; status: string; until: string }[];
