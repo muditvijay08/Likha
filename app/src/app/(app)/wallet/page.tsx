@@ -43,15 +43,15 @@ export default function WalletPage() {
 
       <h2 style={{ margin: "4px 0 0", fontSize: 15, fontWeight: 700 }}>Top up</h2>
       <div role="radiogroup" aria-label="Credit packs" className="grid2" style={{ gap: 10 }}>
-        {w.packs.map((p) => (
+        {w.packs.map((p) => { const best = w.packs.reduce((a, b) => (b.price_paise / b.credits < a.price_paise / a.credits ? b : a), w.packs[0]); return (
           <button key={p.id} type="button" role="radio" aria-checked={pick === p.id} onClick={() => setPick(p.id)}
             style={{ textAlign: "left", padding: 14, borderRadius: 12, background: pick === p.id ? "#FFF6E0" : "#fff", border: pick === p.id ? "2px solid var(--saffron)" : "1px solid var(--line)", color: "var(--ink)", display: "flex", flexDirection: "column", gap: 4 }}>
-            {p.id === "best" && <span style={{ fontSize: 11, fontWeight: 700, color: "var(--link)", letterSpacing: ".08em" }}>BEST VALUE</span>}
+            {w.packs.length > 1 && p.id === best.id && <span style={{ fontSize: 11, fontWeight: 700, color: "var(--link)", letterSpacing: ".08em" }}>BEST VALUE</span>}
             <span style={{ fontSize: 20, fontWeight: 700 }}>{p.credits.toLocaleString("en-IN")}</span>
             <span style={{ fontSize: 13, color: "var(--muted)" }}>credits{p.bonus_pct ? ` · +${p.bonus_pct}%` : ""}</span>
             <span style={{ fontSize: 15, fontWeight: 700, color: "var(--link)" }}>{rupees(p.price_paise)}</span>
           </button>
-        ))}
+        ); })}
       </div>
       <button type="button" className="btn" onClick={() => router.push(`/checkout?type=pack&key=${pack.id}`)}>Pay {rupees(pack.price_paise)} with UPI</button>
       <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center" }}>Credits land the moment payment confirms. Prices include GST.</div>

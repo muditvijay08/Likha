@@ -73,7 +73,7 @@ export class SupabaseAdmin implements AdminApi {
   async safetyAlertHandled(id: number, note: string) { await this.rpc("admin_safety_alert_handled", { p_id: id, p_note: note }); }
   async users(query: string, filter: string) { return this.rpc<UserList>("admin_users", { p_query: query || null, p_filter: filter }); }
   async user(id: string) { return this.rpc<UserDetail>("admin_user", { p_user: id }); }
-  async adjustCredits(user: string, delta: number, reason: string) { return this.rpc<number>("admin_adjust_credits", { p_user: user, p_delta: delta, p_reason: reason }); }
+  async adjustCredits(user: string, delta: number, reason: string, idem?: string) { return this.rpc<number>("admin_adjust_credits", { p_user: user, p_delta: delta, p_reason: reason, p_idem: idem ?? null }); }
   async setTier(user: string, tier: string, days: number, reason: string) { await this.rpc("admin_set_tier", { p_user: user, p_tier: tier, p_days: days, p_reason: reason }); }
   async moderate(user: string, action: ModAction, reason: string, days: number | null) { await this.rpc("moderate_user", { p_user: user, p_action: action, p_reason: reason, p_days: days }); }
   async revealBirth(user: string, reason: string) { return this.rpc<Record<string, unknown> | null>("reveal_birth_details", { p_user: user, p_reason: reason }); }

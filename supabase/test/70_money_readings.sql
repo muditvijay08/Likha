@@ -62,7 +62,7 @@ select pg_temp.step('webhook delivered twice', $q$select public.svc_record_payme
 select pg_temp.step('a late failure event for the old attempt', $q$select public.svc_record_payment('order_A1','pay_fail','failed','upi',49900,'{}')$q$);
 select pg_temp.act_as('f0000000-0000-0000-0000-000000000001');
 select pg_temp.check('W3 credited once: 600 credits, invoice number', $q$select s ->> 'status' = 'captured' and (s ->> 'credited')::boolean and (s ->> 'balance')::int = 600
-  and s ->> 'invoice_no' like 'LKH/%' from (select public.payment_status('order_A1') s) x$q$);
+  and s ->> 'invoice_no' like 'TEST-%' from (select public.payment_status('order_A1') s) x$q$);
 select pg_temp.act_as('f0000000-0000-0000-0000-000000000002');
 select pg_temp.check('Rohan cannot see Neha''s order', $q$select public.payment_status('order_A1') is null$q$);
 select pg_temp.act_as_server();

@@ -90,6 +90,11 @@ select pg_temp.denied('people cannot mark a key as tested', $q$ select public.sv
 select pg_temp.act_as_server();
 select pg_temp.step('admin-keys function records a passing test', $q$ select public.svc_key_tested('RAZORPAY_KEY_SECRET', 'live', true, 'Razorpay answered 200') $q$);
 select pg_temp.act_as_team('c1000000-0000-0000-0000-000000000001');
+select pg_temp.denied('live needs real company details (part 42)', $q$ select public.admin_set_payments_mode('live', 'LIVE') $q$);
+select pg_temp.act_as_server();
+update public.app_settings set value = '{"legal_name":"Likha Labs Private Limited","gstin":"08AAAAA0000A1Z5","cin":"U00000RJ2026PTC000000","address":"C-Scheme, Jaipur, Rajasthan"}' where key = 'company';
+update public.app_settings set value = '{"name":"Asha Sharma","email":"grievance@likha.in","phone":"+919800000000","ack_hours":24,"resolve_days":15}' where key = 'grievance_officer';
+select pg_temp.act_as_team('c1000000-0000-0000-0000-000000000001');
 select pg_temp.check('switch to live', $q$ select public.admin_set_payments_mode('live', 'LIVE') = 'live' $q$);
 select pg_temp.denied('live keys cannot be removed while live', $q$ select public.admin_clear_key('RAZORPAY_KEY_SECRET', 'live') $q$);
 select pg_temp.act_as_server();

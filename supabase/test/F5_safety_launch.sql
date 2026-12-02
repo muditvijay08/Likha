@@ -169,3 +169,46 @@ select pg_temp.check('after 6 tries it shows as failed for the team', $q$select 
 select pg_temp.act_as('f5000000-0000-0000-0000-0000000000a1', 'aal2');
 select pg_temp.check('Admin sees the failed alert and the urgent case', $q$select (s ->> 'alerts_failed')::int = 1 and (s ->> 'urgent_open')::int >= 1 and (s ->> 'sos_live')::int = 1 from (select public.admin_safety_now() s) x$q$);
 select pg_temp.step('the team marks it handled by phone', $q$select public.admin_safety_alert_handled(pg_temp.n('select id from private.safety_alerts where failed_at is not null'), 'Called Didi, Tara is safe')$q$);
+
+\echo ======================= Part 42: money =======================
+select pg_temp.act_as_server();
+insert into auth.users (id, phone) values ('f5000000-0000-0000-0000-0000000000b1','+919857000092');
+insert into public.profiles (id, first_name, gender) values ('f5000000-0000-0000-0000-0000000000b1','Fin','woman');
+insert into public.team_members (user_id, name, role) values ('f5000000-0000-0000-0000-0000000000b1','Fin','owner');
+-- an order at ₹499 for 600 credits; the pack is changed while Tara pays
+select public.svc_create_payment('f5000000-0000-0000-0000-000000000001', 'pack', 'best', 49900, 'f5_order_1');
+update public.credit_packs set price_paise = 59900, credits = 700 where id = 'best';
+select public.svc_record_payment('f5_order_1', 'f5_pay_1', 'captured', 'upi', 49900, '{}');
+select pg_temp.check('a price change mid-payment: Tara still gets the 600 credits she paid for', $q$select pg_temp.n('select credits_snapshot from public.payments where razorpay_payment_id = ''f5_pay_1'' and credited') = 600$q$);
+update public.credit_packs set price_paise = 49900, credits = 600 where id = 'best';
+select pg_temp.check('a test-mode payment gets a TEST reference, not a GST invoice number', $q$select pg_temp.n('select count(*) from public.payments where razorpay_payment_id = ''f5_pay_1'' and invoice_no like ''TEST-%''') = 1$q$);
+-- Razorpay says it was refunded in full
+select public.svc_record_payment('f5_order_1', 'f5_pay_1', 'refunded', 'upi', 49900, '{"amount_refunded": 49900}');
+select pg_temp.check('a bank refund takes back the 600 credits', $q$select pg_temp.n('select clawed_credits from public.payments where razorpay_payment_id = ''f5_pay_1''') = 600$q$);
+-- the same refund event arrives again
+select public.svc_record_payment('f5_order_1', 'f5_pay_1', 'refunded', 'upi', 49900, '{"amount_refunded": 49900}');
+select pg_temp.check('...nothing more is taken: still 600 taken in all', $q$select pg_temp.n('select clawed_credits from public.payments where razorpay_payment_id = ''f5_pay_1''') = 600$q$);
+
+select pg_temp.act_as('f5000000-0000-0000-0000-0000000000b1', 'aal2');
+select pg_temp.denied('nobody refunds their own account', $q$select public.team_refund('f5000000-0000-0000-0000-0000000000b1', 'credits', 'oops', 10)$q$);
+select pg_temp.denied('nobody adjusts their own credits', $q$select public.admin_adjust_credits('f5000000-0000-0000-0000-0000000000b1', 50, 'me')$q$);
+select pg_temp.step('a 5,000-credit refund with a tiny paise figure', $q$select public.team_refund('f5000000-0000-0000-0000-000000000001', 'credits', 'Goodwill', 5000, 100)$q$);
+select pg_temp.check('...still waits for a second approver (value comes from the credits)', $q$select pg_temp.n('select count(*) from public.refunds where credits = 5000 and status = ''awaiting_second_approval''') = 1$q$);
+select pg_temp.step('adjust +20 with a key', $q$select public.admin_adjust_credits('f5000000-0000-0000-0000-000000000002', 20, 'Sorry for the wait', 'dlg-1')$q$);
+select pg_temp.step('the double click sends the same key', $q$select public.admin_adjust_credits('f5000000-0000-0000-0000-000000000002', 20, 'Sorry for the wait', 'dlg-1')$q$);
+select pg_temp.check('...added once', $q$select pg_temp.n('select count(*) from public.credit_ledger where idempotency_key = ''adj:dlg-1''') = 1$q$);
+
+\echo ======================= Part 42: payouts, gifts, retention =======================
+select pg_temp.act_as_server();
+insert into public.cupids (user_id, terms_version) values ('f5000000-0000-0000-0000-000000000003', 'v1') on conflict do nothing;
+insert into public.cupid_payouts (id, cupid_id, gross_paise, net_paise, tds_rate_pct, fy, status) values
+  ('c5500000-0000-0000-0000-000000000001', 'f5000000-0000-0000-0000-000000000003', 50000, 50000, 0, '2026-27', 'processing');
+select public.svc_cupid_payout_result('c5500000-0000-0000-0000-000000000001', false, null, null, 'timed out', false);
+select pg_temp.check('a timeout leaves the payout processing (never failed, so never paid twice)', $q$select pg_temp.n('select count(*) from public.cupid_payouts where id = ''c5500000-0000-0000-0000-000000000001'' and status = ''processing''') = 1$q$);
+select public.svc_cupid_payout_result('c5500000-0000-0000-0000-000000000001', true, 'pout_1', 'UTR1');
+select pg_temp.check('RazorpayX "processed" settles it as paid', $q$select pg_temp.n('select count(*) from public.cupid_payouts where id = ''c5500000-0000-0000-0000-000000000001'' and status = ''paid''') = 1$q$);
+
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.denied('a gift can''t be scheduled more than 6 months ahead', $q$select public.send_gift('Maa', '+919414000009', 'full_report', null, current_date + 200)$q$);
+select pg_temp.act_as_server();
+select pg_temp.denied('settings can''t set audit retention below 3 years', $q$update public.app_settings set value = '{"audit_years":0}' where key = 'retention'$q$);

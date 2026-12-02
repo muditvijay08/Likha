@@ -116,12 +116,14 @@ select pg_temp.act_as_service();
 select private.record_payment('11111111-1111-1111-1111-111111111111','pack','best',49900,'order_1','pay_1','captured','upi','{}');
 select private.record_payment('11111111-1111-1111-1111-111111111111','pack','best',49900,'order_1','pay_1','captured','upi','{}');
 select pg_temp.ok(private.balance_of('11111111-1111-1111-1111-111111111111') = 670, 'webhook replay credits 600 only once (70 + 600)');
-select pg_temp.ok((select invoice_no from public.payments where razorpay_payment_id='pay_1') = 'LKH/26-27/000001', 'GST invoice number assigned');
+select pg_temp.ok((select invoice_no from public.payments where razorpay_payment_id='pay_1') like 'TEST-%', 'test-mode payment gets a TEST reference, not a GST invoice number (part 42)');
 select pg_temp.ok((select gst_paise from public.payments where razorpay_payment_id='pay_1') = 7612, 'GST portion of ₹499 is ₹76.12');
-do $$ begin
-  perform private.record_payment('11111111-1111-1111-1111-111111111111','pack','best',100,'order_2','pay_2','captured','upi','{}');
-  raise exception 'should have failed';
-exception when others then perform pg_temp.ok(sqlerrm like 'amount mismatch%', 'tampered payment amount is rejected'); end $$;
+insert into public.payments (user_id, item_type, item_key, amount_paise, razorpay_order_id, status, credits_snapshot, mode)
+values ('11111111-1111-1111-1111-111111111111','pack','best',49900,'order_2','created',600,'test');
+update public.payments set razorpay_payment_id = 'pay_2' where razorpay_order_id = 'order_2';
+select private.record_payment('11111111-1111-1111-1111-111111111111','pack','best',100,'order_2','pay_2','captured','upi','{}');
+select pg_temp.ok((select needs_review and not credited from public.payments where razorpay_payment_id='pay_2'), 'tampered payment amount is flagged for review, not credited (part 42: never raised, so Razorpay stops retrying)');
+select pg_temp.ok(private.balance_of('11111111-1111-1111-1111-111111111111') = 670, 'balance unchanged by the tampered payment');
 
 -- 4. Tier price and spending order ----------------------------------
 update public.profiles set tier = 'graha' where id = '11111111-1111-1111-1111-111111111111';

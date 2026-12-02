@@ -16,7 +16,7 @@ revoke all on function private.call_function(text, jsonb) from public, anon, aut
 
 select cron.unschedule(jobname) from cron.job where jobname in ('kundli-worker','kick-tick','payment-recheck','payouts','tiers','readings','safety','push','waitlist-sms',
   'kick-catchup','kundli-warm','lift-suspensions','city-unlocks','fraud-scan','crush-expiry','plan-reminders','retention','ai-close-stale','social-plan','social-publish','gateway-warm',
-  'date-tick','why-not-purge','cupid-release','expire-credits','refresh-ages','expire-approvals','kundli-sweep','cron-cleanup');
+  'date-tick','why-not-purge','cupid-release','expire-credits','refresh-ages','expire-approvals','kundli-sweep','cron-cleanup','expire-gifts');
 
 -- Edge Functions (times are UTC; IST = UTC + 5:30)
 select cron.schedule('kundli-worker',   '* * * * *',    $$ select private.call_function('kundli-worker') where exists (select 1 from private.kundli_jobs j where (j.status = 'queued' and coalesce(j.next_try_at, '-infinity') <= now()) or (j.status = 'running' and j.updated_at < now() - interval '5 minutes')) $$);  -- queued kundlis, only when there are any
@@ -49,6 +49,7 @@ select cron.schedule('expire-credits',   '30 19 * * *',  $$ select private.expir
 select cron.schedule('refresh-ages',     '35 18 * * *',  $$ update public.profiles p set age = date_part('year', age(current_date, b.birth_date))::int from private.birth_details b where b.user_id = p.id and p.age is distinct from date_part('year', age(current_date, b.birth_date))::int $$);
 select cron.schedule('expire-approvals', '*/30 * * * *', $$ update public.agent_approvals set status = 'expired' where status = 'pending' and expires_at < now() $$);
 select cron.schedule('kundli-sweep',     '15 20 * * *',  $$ select private.kundli_sweep() $$);         -- 01:45 IST, re-queue failed kundlis
+select cron.schedule('expire-gifts',     '20 19 * * *',  $$ select private.expire_gifts() $$);         -- 00:50 IST, refund gifts not opened in time
 select cron.schedule('cron-cleanup',     '50 20 * * *',  $$ delete from cron.job_run_details where end_time < now() - interval '7 days' $$);
 
 select jobname, schedule from cron.job order by jobname;

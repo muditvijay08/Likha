@@ -145,7 +145,8 @@ export interface AdminApi {
   safetyAlertHandled(id: number, note: string): Promise<void>;
   users(query: string, filter: string): Promise<UserList>;
   user(id: string): Promise<UserDetail>;
-  adjustCredits(user: string, delta: number, reason: string): Promise<number>;
+  /** idem: one key per dialog, so a double click can't add twice. */
+  adjustCredits(user: string, delta: number, reason: string, idem?: string): Promise<number>;
   setTier(user: string, tier: string, days: number, reason: string): Promise<void>;
   moderate(user: string, action: ModAction, reason: string, days: number | null): Promise<void>;
   revealBirth(user: string, reason: string): Promise<Record<string, unknown> | null>;

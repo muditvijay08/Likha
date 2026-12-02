@@ -46,7 +46,8 @@ export default function Gift() {
           <div className="chips">{KINDS.map(([v, l]) => <button key={v} type="button" className="chip sm" aria-pressed={kind === v} onClick={() => setKind(v)}>{l}</button>)}</div></div>
         <div className="grid2">
           <div className="field"><label htmlFor="g-name" className="label">Their name</label><input id="g-name" className="input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" /></div>
-          <div className="field"><label htmlFor="g-when" className="label">Opens on</label><input id="g-when" className="input" type="date" min={iso(new Date())} value={when} onChange={(e) => setWhen(e.target.value)} /></div>
+          <div className="field"><label htmlFor="g-when" className="label">Opens on</label><input id="g-when" className="input" type="date" min={iso(new Date())} max={iso(new Date(Date.now() + 180 * 864e5))} aria-describedby="g-when-note" value={when} onChange={(e) => setWhen(e.target.value)} />
+            <span id="g-when-note" className="small">Up to 6 months ahead. If it isn&apos;t opened within 30 days of that date, your credits come back.</span></div>
         </div>
         <div className="field"><label htmlFor="g-phone" className="label">Their WhatsApp number</label>
           <input id="g-phone" className="input" inputMode="tel" placeholder="+91 94xxx xxxxx" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="off" /></div>

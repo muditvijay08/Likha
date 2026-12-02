@@ -12,6 +12,7 @@ export default function UserPage() {
   const { me, toast } = useAdmin();
   const { data: u, err, reload } = useLoad(() => api().user(id), [id]);
   const [delta, setDelta] = useState(""); const [why, setWhy] = useState("");
+  const [adjKey, setAdjKey] = useState(() => crypto.randomUUID());      // one key per change: a double click can't add twice
   const [tier, setTier] = useState("graha"); const [tdays, setTdays] = useState(30); const [treason, setTreason] = useState("");
   const [birth, setBirth] = useState<Record<string, unknown> | null>(null);
   const credits = useAction(); const tierA = useAction();
@@ -65,7 +66,7 @@ export default function UserPage() {
             {u.reports_against.length > 0 && <span className="small">Reported {u.reports_against.length} times · <Link href="/moderation">Moderation</Link></span>}
           </section>}
           {can("credits.adjust") && <section className="card stack" aria-label="Credits"><h2>Credits</h2>
-            <form className="stack" onSubmit={(e) => { e.preventDefault(); credits.run(async () => { const b = await api().adjustCredits(u.id, Number(delta), why); setDelta(""); setWhy(""); toast(`Balance now ${b}`); reload(); }); }}>
+            <form className="stack" onSubmit={(e) => { e.preventDefault(); credits.run(async () => { const b = await api().adjustCredits(u.id, Number(delta), why, adjKey); setDelta(""); setWhy(""); setAdjKey(crypto.randomUUID()); toast(`Balance now ${b}`); reload(); }); }}>
               <div className="row"><label className="f">Add (+) or take (−)<input className="input" type="number" value={delta} onChange={(e) => setDelta(e.target.value)} style={{ width: 120 }} placeholder="50" /></label>
                 <label className="f grow">Reason<input className="input" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Charged twice on 17 Oct" /></label></div>
               {credits.error && <p className="err" role="alert">{credits.error}</p>}

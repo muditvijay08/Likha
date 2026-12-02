@@ -7,8 +7,8 @@ import { api, type TierInfo } from "@/lib/api";
 
 const PERKS: Record<string, string> = {
   tara: "Verified, complete profile, active weekly.",
-  graha: "Real conversations and a Kick streak. Boosted in Discover.",
-  surya: "Top of the feed and a free Kick Pass day each month.",
+  graha: "Real conversations and a Kick streak.",
+  surya: "Graha, plus a longer streak and more conversations.",
 };
 
 export default function Tiers() {

@@ -105,6 +105,8 @@ select pg_temp.step('M3     send a message', $q$select public.send_message((sele
 select pg_temp.step('M5     unlock Golden Hours (17 cr at Graha, 19 base)', $q$select public.spend_on('golden_hours','match',(select id::text from public.matches limit 1),'gh1')$q$);
 select pg_temp.act_as_server();
 select pg_temp.step('W2     buy 600-credit pack (Razorpay webhook)', $q$select private.record_payment('a0000000-0000-0000-0000-000000000001','pack','best',49900,'o1','p1','captured','upi','{}')$q$);
+create temp table pay_p1 as select id from public.payments where razorpay_payment_id = 'p1';
+grant select on pay_p1 to public;
 select pg_temp.step('L4     subscribe to Kick Pass (Razorpay webhook)', $q$select private.record_payment('a0000000-0000-0000-0000-000000000001','subscription','kick_pass',19900,'o2','p2','captured','upi','{}')$q$);
 insert into public.daily_kicks (user_id, kick_date, teaser, content) values ('a0000000-0000-0000-0000-000000000001',(now() at time zone 'Asia/Kolkata')::date,'{"vibe":8}','{"fix":"Wear green"}');
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000001');
@@ -200,8 +202,8 @@ select pg_temp.act_as('a0000000-0000-0000-0000-000000000010','aal2');
 select pg_temp.check('Safety can read the reported chat', $q$select exists (select 1 from public.messages)$q$);
 select pg_temp.denied('Safety cannot reveal birth details', $q$select public.reveal_birth_details('a0000000-0000-0000-0000-000000000001','x')$q$);
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000011','aal2');
-select pg_temp.step('Support requests a ₹999 bank refund (needs Finance)',
-  $q$select public.team_refund('a0000000-0000-0000-0000-000000000001','bank','Charged twice',null,99900,(select id from public.payments where razorpay_payment_id='p1'))$q$);
+select pg_temp.step('Support requests a ₹499 bank refund (needs Finance)',
+  $q$select public.team_refund('a0000000-0000-0000-0000-000000000001','bank','Charged twice',null,49900,(select id from pay_p1))$q$);
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000012','aal2');
 select pg_temp.step('Finance gives the second approval', $q$select public.approve_refund((select id from public.refunds where method='bank' limit 1))$q$);
 select pg_temp.denied('Finance cannot change prices', $q$update public.price_list set credits = 1 where key = 'boost'; select 1/(select count(*) from public.price_list where key='boost' and credits=1)$q$);
