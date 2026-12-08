@@ -191,7 +191,7 @@ select pg_temp.check('half the month refunded, waiting for Finance', $q$ select 
 update public.profiles set status = 'deleted', deleted_at = now() - interval '31 days' where id = 'f5000000-0000-0000-0000-000000000004';
 insert into public.ai_calls (user_id, feature, model, cost_paise, status, created_at) values (null, 'reading', 'x', 1, 'ok', now() - interval '100 days');
 insert into seen select 'ret', private.run_retention()::text;
-select pg_temp.check('account deleted 31 days ago erased', $q$ select first_name = 'Deleted user' from public.profiles where id = 'f5000000-0000-0000-0000-000000000004' $q$);
+select pg_temp.check('account deleted 31 days ago erased', $q$ select not exists (select 1 from public.profiles where id = 'f5000000-0000-0000-0000-000000000004') $q$);
 select pg_temp.check('old AI logs dropped', $q$ select (v::jsonb ->> 'accounts_erased')::int = 1 and (v::jsonb ->> 'ai_logs')::int >= 1 from seen where k = 'ret' $q$);
 
 -- ---- agent caps, gateway rules, admin session

@@ -46,6 +46,9 @@ export interface PublicSettings {
 }
 
 /** A required document (Terms, birth details…) republished in Admin that this member hasn't agreed to yet. */
+export interface DataExport { id: string; status: "open" | "in_progress" | "resolved" | string; requested_at: string; ready_at: string | null;
+  path: string | null; expires_at: string | null; url?: string | null }
+export interface ConsentItem { key: string; version: string; granted_at: string; withdrawn_at: string | null; required: boolean }
 export interface ConsentNeeded { key: string; version: string; title: string; body: string }
 export interface Announcement { id: string; text: string; link: string | null }
 
@@ -396,7 +399,12 @@ export interface Api {
   myReadings(): Promise<ReadingItem[]>;
   setSuitsSort(on: boolean): Promise<void>;
   buyCheckPack(): Promise<number>;
-  createCrushCheck(name: string, phone: string, relation: string, dob: string | null): Promise<{ token: string; reading_id: string; prepaid: boolean }>;
+  createCrushCheck(name: string, phone: string, relation: string, dob: string | null, confirm?: boolean): Promise<{ token: string; reading_id: string; prepaid: boolean }>;
+  /** Download my data (part 44): a file built in the background, kept 7 days. */
+  requestMyData(): Promise<string>;
+  myDataExport(): Promise<DataExport | null>;
+  myConsents(): Promise<ConsentItem[]>;
+  withdrawConsent(key: string): Promise<void>;
   myCrushChecks(): Promise<{ prepaid: number; checks: CrushCheck[] }>;
   sendGift(name: string, phone: string, kind: string, note: string, deliverOn: string): Promise<string>;
   myGifts(): Promise<GiftItem[]>;

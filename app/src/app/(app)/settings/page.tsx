@@ -1,13 +1,51 @@
 "use client";
-// P3 Settings: language, notifications, pause, grievance officer, log out, delete.
+// P3 Settings: language, notifications, pause, your data (download, consents), grievance officer, log out, delete.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BackButton, ErrorNote } from "@/components/ui";
 import { Toggle, useApp } from "@/components/app";
 import { InstallCard } from "@/components/install";
-import { api, type MyProfile, type NotifPrefs } from "@/lib/api";
+import { api, type ConsentItem, type DataExport, type MyProfile, type NotifPrefs } from "@/lib/api";
 import { enablePush, pushState } from "@/lib/push";
 import { useFlow } from "@/lib/flow";
+
+const CONSENT_NAMES: Record<string, string> = {
+  terms_privacy: "Terms and Privacy Policy", birth_matching: "Birth details for kundli and matches",
+  selfie: "Photos and selfie for verification", marketing: "Offers on WhatsApp and email",
+};
+
+/** DPDP: a member can take a copy of their data and withdraw any consent that isn't needed to run the app. */
+function YourData({ onDone, onError }: { onDone: (m: string) => void; onError: (m: string) => void }) {
+  const [ex, setEx] = useState<DataExport | null | undefined>(undefined);
+  const [cs, setCs] = useState<ConsentItem[] | null>(null);
+  const load = () => { api().myDataExport().then(setEx).catch(() => setEx(null)); api().myConsents().then(setCs).catch(() => setCs([])); };
+  useEffect(load, []);
+  const ask = async () => { try { await api().requestMyData(); onDone("We're preparing your file. We'll let you know when it's ready."); load(); } catch (e) { onError(e instanceof Error ? e.message : "Couldn't start the download."); } };
+  const withdraw = async (k: string) => { try { await api().withdrawConsent(k); onDone("Withdrawn"); load(); } catch (e) { onError(e instanceof Error ? e.message : "Couldn't withdraw."); } };
+  const waiting = ex && (ex.status === "open" || ex.status === "in_progress");
+  const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return (
+    <div className="stack"><span style={sec}>YOUR DATA</span>
+      <div className="listcard" style={{ padding: 0 }}>
+        <div className="row" style={{ justifyContent: "space-between", gap: 12, padding: "12px 16px", fontSize: 14 }}>
+          <span className="stack" style={{ gap: 2 }}><span>Download my data</span>
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>{ex === undefined ? "…" : waiting ? "Preparing your file. Usually a few minutes."
+              : ex?.url ? `Ready. Link works until ${day(ex.expires_at!)}.` : "A copy of everything Likha holds about you, as a file."}</span></span>
+          {ex?.url ? <a className="btn" href={ex.url} download style={{ height: 36, width: "auto", flex: "none", padding: "0 16px", fontSize: 13 }}>Download</a>
+            : !waiting && ex !== undefined && <button type="button" className="btn ghost" onClick={ask} style={{ height: 36, width: "auto", flex: "none", padding: "0 16px", fontSize: 13 }}>Request</button>}
+        </div>
+        {(cs ?? []).map((c) => (
+          <div key={c.key} className="row" style={{ justifyContent: "space-between", gap: 12, padding: "12px 16px", fontSize: 14, borderTop: "1px solid var(--line)" }}>
+            <span className="stack" style={{ gap: 2 }}><span>{CONSENT_NAMES[c.key] ?? c.key}</span>
+              <span style={{ fontSize: 12, color: "var(--muted)" }}>{c.withdrawn_at ? `Withdrawn ${day(c.withdrawn_at)}` : c.required ? `Agreed ${day(c.granted_at)} · needed to use Likha` : `Agreed ${day(c.granted_at)}`}</span></span>
+            {!c.withdrawn_at && !c.required && <button type="button" className="linkbtn" onClick={() => withdraw(c.key)} style={{ fontSize: 13 }}>Withdraw</button>}
+          </div>
+        ))}
+      </div>
+      <span style={{ fontSize: 12, color: "var(--muted)", padding: "0 4px" }}>To withdraw a consent marked needed, delete your account. Your data is then erased as our Privacy Policy explains.</span>
+    </div>
+  );
+}
 
 const sec = { fontSize: 11, fontWeight: 700, letterSpacing: ".08em", color: "var(--muted)" } as const;
 
@@ -64,6 +102,7 @@ export default function Settings() {
               <span className="row" style={{ gap: 4 }}><input aria-label="Quiet from" type="time" value={n.quiet_start} onChange={(e) => setPref({ quiet_start: e.target.value })} style={{ border: 0, font: "700 14px var(--sans)", background: "transparent" }} />–
                 <input aria-label="Quiet until" type="time" value={n.quiet_end} onChange={(e) => setPref({ quiet_end: e.target.value })} style={{ border: 0, font: "700 14px var(--sans)", background: "transparent" }} /></span></div>
           </div></div>
+        <YourData onDone={toast} onError={setError} />
         <div className="listcard"><Toggle id="s-pause" label="Pause my profile" hint="Hidden from Discover. Chats stay." checked={p.paused} onChange={pause} /></div>
         <div className="listcard">
           <Link href="/privacy">Privacy and safety<span aria-hidden="true">›</span></Link>

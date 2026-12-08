@@ -231,3 +231,43 @@ select pg_temp.act_as_server();
 select pg_temp.check('...the flag stays', $q$select pg_temp.n('select count(*) from public.profiles where id = ''f5000000-0000-0000-0000-000000000003'' and minor_flag_at is not null') = 1$q$);
 select pg_temp.act_as('f5000000-0000-0000-0000-0000000000a1', 'aal2');
 select pg_temp.step('the team checks the age and clears it', $q$select public.admin_clear_minor_flag('f5000000-0000-0000-0000-000000000003', 'Saw ID on a video call: 28')$q$);
+
+\echo ======================= Part 44: privacy =======================
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.step('Yash asks for his data', $q$select public.request_my_data()$q$);
+select pg_temp.check('...asking twice gives the same request', $q$select public.request_my_data() = public.request_my_data()$q$);
+select pg_temp.act_as_server();
+select pg_temp.check('the worker picks it up', $q$select jsonb_array_length(public.svc_exports_due(5)) = 1$q$);
+select pg_temp.check('the file has his phone, trusted contacts, Check With Anyone and who we share with', $q$select e ? 'phone' and e ? 'trusted_contacts' and e ? 'check_with_anyone' and jsonb_array_length(e -> 'shared_with') >= 4 from (select public.svc_export_json('f5000000-0000-0000-0000-000000000002') e) x$q$);
+select public.svc_export_done((select id from public.data_requests where kind = 'export' and user_id = 'f5000000-0000-0000-0000-000000000002'), 'f5000000-0000-0000-0000-000000000002/x.json');
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.check('Settings shows the file for 7 days', $q$select (e ->> 'path') is not null and (e ->> 'status') = 'resolved' from (select public.my_data_export() e) x$q$);
+
+select pg_temp.act_as_server();
+select private.add_credits('f5000000-0000-0000-0000-000000000001', 200, 'bonus', 'test', null, 'f5-crush-credits');
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000001');
+select pg_temp.denied('a required consent can''t be withdrawn (delete the account instead)', $q$select public.withdraw_consent('birth_matching')$q$);
+insert into public.user_consents (user_id, consent_key, version, granted) values (auth.uid(), 'marketing', '1.0', true);
+select pg_temp.step('Tara withdraws marketing', $q$select public.withdraw_consent('marketing')$q$);
+select pg_temp.check('...recorded and offers turned off', $q$select (select withdrawn_at is not null from public.user_consents where user_id = auth.uid() and consent_key = 'marketing')$q$);
+select pg_temp.denied('Check With Anyone needs the confirm box', $q$select public.create_crush_check('Meena', '9784011111', 'crush', '1996-01-01')$q$);
+select pg_temp.denied('...and adults only', $q$select public.create_crush_check('Meena', '9784011111', 'crush', current_date - 6000, true)$q$);
+select pg_temp.step('with both', $q$select public.create_crush_check('Meena Kumari Sharma', '9784011111', 'crush', '1996-01-01', true)$q$);
+select pg_temp.check('...only her first name is kept, with the confirmation', $q$select exists (select 1 from public.crush_checks where invite_name = 'Meena' and confirmed_at is not null)$q$);
+select pg_temp.act_as_server();
+update public.crush_checks set expires_at = now() - interval '1 minute' where invite_name = 'Meena';
+select private.expire_crush_checks();
+select pg_temp.check('when the link expires her name and phone hash go', $q$select exists (select 1 from public.crush_checks where invite_name = '(removed)' and invite_phone_hash is null)$q$);
+
+-- erasure: Omar has a payment, a report against him, trusted contacts, companion memories and a match
+insert into public.payments (user_id, item_type, item_key, amount_paise, status, razorpay_order_id) values ('f5000000-0000-0000-0000-000000000003', 'pack', 'best', 49900, 'captured', 'f5_erase_order');
+insert into public.saathi_memories (user_id, body, source) values ('f5000000-0000-0000-0000-000000000003', 'Likes chai', 'added');
+insert into public.trusted_contacts (user_id, name, phone, relation) values ('f5000000-0000-0000-0000-000000000003', 'Bhai', '+919414000077', 'brother');
+update public.profiles set status = 'banned' where id = 'f5000000-0000-0000-0000-000000000003';
+select pg_temp.check('erase Omar', $q$select (private.erase_core('f5000000-0000-0000-0000-000000000003') ->> 'pseudonym') like 'erased-%'$q$);
+select pg_temp.check('his login and profile are gone', $q$select not exists (select 1 from auth.users where id = 'f5000000-0000-0000-0000-000000000003') and not exists (select 1 from public.profiles where id = 'f5000000-0000-0000-0000-000000000003')$q$);
+select pg_temp.check('companion memories, contacts and matches went with it', $q$select not exists (select 1 from public.saathi_memories where user_id = 'f5000000-0000-0000-0000-000000000003') and not exists (select 1 from public.trusted_contacts where user_id = 'f5000000-0000-0000-0000-000000000003') and not exists (select 1 from public.matches where 'f5000000-0000-0000-0000-000000000003' in (user_a, user_b))$q$);
+select pg_temp.check('the payment is kept for GST, without his name', $q$select exists (select 1 from public.payments where razorpay_order_id = 'f5_erase_order' and user_id = '00000000-0000-0000-0000-00000000dead')$q$);
+select pg_temp.check('reports against him are kept, pseudonymised, and the ban sticks to his number', $q$select pg_temp.n('select count(*) from private.erased_records where kind in (''report_against'',''ban'')') >= 2$q$);
+select pg_temp.check('his files are queued for removal', $q$select pg_temp.n('select count(*) from private.storage_purge where user_id = ''f5000000-0000-0000-0000-000000000003''') = 1$q$);
+select pg_temp.denied('he can''t sign straight back up with the same number', $q$insert into auth.users (id, phone) values ('f5000000-0000-0000-0000-0000000000c3', '+919857000003'); insert into public.profiles (id, first_name, gender) values ('f5000000-0000-0000-0000-0000000000c3', 'Omar', 'man')$q$);

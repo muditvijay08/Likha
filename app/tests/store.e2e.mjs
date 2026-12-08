@@ -85,6 +85,8 @@ await page.fill("#cw-phone", "97840 22118");
 await page.fill("#cw-dob", "1998-07-02");
 ok(await seen(page.getByText("FREE PREVIEW · MOON SIGNS")), "Check With Anyone: free Moon-sign preview from the date");
 await shot("06-check");
+ok(await btn("Send invite and check · 29 credits").isDisabled(), "Check With Anyone: needs the unticked confirm box");
+await page.check("#cw-ok");
 await btn("Send invite and check · 29 credits").click();
 ok(await seen(page.getByText("Now send it to Tanvi")), "Invite ready");
 ok((await page.getByRole("link", { name: "Send on WhatsApp" }).getAttribute("href")).startsWith("https://wa.me/919784022118?text="), "WhatsApp invite goes to +91 9784022118 from the member's phone");

@@ -16,6 +16,7 @@ export default function CheckAnyone() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [dob, setDob] = useState("");
+  const [ok, setOk] = useState(false);
   const [mine, setMine] = useState<number | null>(null);
   const [mineName, setMineName] = useState<string | null>(null);
   const [state, setState] = useState<{ prepaid: number; checks: CrushCheck[] } | null>(null);
@@ -32,7 +33,7 @@ export default function CheckAnyone() {
     : `${SIGNS[theirs[0]]} or ${SIGNS[theirs[1]]}: their Moon changed sign that day, so it depends on the birth time. The full reading works it out.`) : null;
 
   const check = () => run(async () => {
-    const r = await api().createCrushCheck(name.trim(), phone, rel.toLowerCase(), dob || null);
+    const r = await api().createCrushCheck(name.trim(), phone, rel.toLowerCase(), dob || null, ok);
     setSent({ token: r.token, name: name.trim(), phone }); await reload(); tried("check_anyone", "Check With Anyone"); setState(await api().myCrushChecks());
   });
   const buyPack = () => run(async () => { await api().buyCheckPack(); await reload(); setState(await api().myCrushChecks()); });
@@ -49,7 +50,7 @@ export default function CheckAnyone() {
       </div>
       <a className="btn" href={wa} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
       <button type="button" className="btn ghost" onClick={() => navigator.clipboard?.writeText(link)}>Copy link</button>
-      <button type="button" className="btn text" onClick={() => { setSent(null); setName(""); setPhone(""); setDob(""); }}>Check someone else</button>
+      <button type="button" className="btn text" onClick={() => { setSent(null); setName(""); setPhone(""); setDob(""); setOk(false); }}>Check someone else</button>
     </div>
   );
 
@@ -61,7 +62,8 @@ export default function CheckAnyone() {
         <div className="chips">{REL.map((r) => <button key={r} type="button" className="chip sm" aria-pressed={rel === r} onClick={() => setRel(r)}>{r}</button>)}</div>
       </div>
       <div className="field"><label htmlFor="cw-name" className="label">Their first name</label>
-        <input id="cw-name" className="input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" /></div>
+        <input id="cw-name" className="input" maxLength={40} value={name} onChange={(e) => setName(e.target.value.replace(/\s+.*$/, ""))} autoComplete="off" aria-describedby="cw-name-hint" />
+        <span id="cw-name-hint" className="small">First name only. We never ask for a surname.</span></div>
       <div className="field"><label htmlFor="cw-phone" className="label">Their phone, for the invite</label>
         <input id="cw-phone" className="input" inputMode="tel" placeholder="+91 98xxx xxxxx" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="off" /></div>
       <div className="field"><label htmlFor="cw-dob" className="label">Their date of birth <span style={{ fontWeight: 400, color: "var(--muted)" }}>(optional, for the free preview)</span></label>
@@ -73,9 +75,13 @@ export default function CheckAnyone() {
           <span className="small">Your Moon: {mineName}. Theirs is worked out from the date only.</span>
         </div>
       )}
+      <label htmlFor="cw-ok" className="row" style={{ gap: 10, alignItems: "flex-start", fontSize: 13, lineHeight: 1.45 }}>
+        <input id="cw-ok" type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} style={{ marginTop: 3 }} />
+        <span>They know me and I may share their first name, number and birth date with Likha for this check. They&apos;re 18 or older. If they don&apos;t join in 30 days, we delete their details.</span>
+      </label>
       <ErrorNote error={error} />
       <div className="grow" />
-      <Primary onClick={check} busy={busy} disabled={!name.trim() || phone.replace(/\D/g, "").length < 10}>
+      <Primary onClick={check} busy={busy} disabled={!ok || !name.trim() || phone.replace(/\D/g, "").length < 10}>
         {state && state.prepaid > 0 ? `Send invite and check · uses 1 of ${state.prepaid}` : `Send invite and check · ${price(prices, "check_anyone", 29)} credits`}</Primary>
       <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", lineHeight: 1.5 }}>
         {name.trim() || "They"} get{name.trim() ? "s" : ""} &ldquo;Someone checked their kundli match with you.&rdquo; The full reading unlocks for both once they join and agree.</div>

@@ -11,7 +11,7 @@ const ITEMS = [
   { id: "age", key: null, title: <>I&apos;m 18 or older</>, note: "Required. We check this again with your date of birth.", required: true },
   { id: "terms", key: "terms_privacy", title: <>I agree to the <Link href="/legal/terms">Terms</Link> and <Link href="/legal/privacy">Privacy Policy</Link></>, note: "Required.", required: true },
   { id: "birth", key: "birth_matching", title: <>Use my birth details to build my kundli and matches</>, note: "Required. Never shown on your profile.", required: true },
-  { id: "photo", key: "selfie", title: <>Use my photos and selfie for verification and safety</>, note: "Required. The selfie is deleted after the check.", required: true },
+  { id: "photo", key: "selfie", title: <>Use my photos and selfie for verification and safety</>, note: "Required. The selfie is kept privately until the check is done, then deleted.", required: true },
   { id: "offers", key: "marketing", title: <>Send me offers on WhatsApp and email</>, note: "Optional. Change anytime in Settings.", required: false },
 ] as const;
 

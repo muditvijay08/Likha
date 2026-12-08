@@ -288,15 +288,16 @@ select pg_temp.act_as('99999999-9999-9999-9999-999999999999', 'aal2');
 select public.erase_user('33333333-3333-3333-3333-333333333333',
   (select id from public.data_requests limit 1));
 reset role;
-select pg_temp.ok((select status from public.profiles where id='33333333-3333-3333-3333-333333333333') = 'deleted'
+select pg_temp.ok(not exists (select 1 from public.profiles where id='33333333-3333-3333-3333-333333333333')
+  and not exists (select 1 from auth.users where id='33333333-3333-3333-3333-333333333333')
   and not exists (select 1 from private.birth_details where user_id='33333333-3333-3333-3333-333333333333'),
-  'erasing a user removes birth details and marks the profile deleted');
+  'erasing a user removes the login, the profile and the birth details (part 44)');
 
--- 19. No probing other people's data through helper functions --------
-select pg_temp.act_as('33333333-3333-3333-3333-333333333333');
+-- 19. No probing other people's data through helper functions -------- (3333 was erased above; probe as 2222)
+select pg_temp.act_as('22222222-2222-2222-2222-222222222222');
 select pg_temp.ok(public.is_blocked_between('44444444-4444-4444-4444-444444444444','11111111-1111-1111-1111-111111111111') = false
   and public.price_for('boost','11111111-1111-1111-1111-111111111111') = 29
-  and public.kick_streak('22222222-2222-2222-2222-222222222222') = 0,
+  and public.kick_streak('11111111-1111-1111-1111-111111111111') = 0,
   'cannot look up other people''s blocks, tier prices or streaks');
 do $$ begin
   perform public.setting('blocked_phrases');

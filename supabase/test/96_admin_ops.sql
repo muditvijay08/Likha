@@ -220,7 +220,7 @@ select pg_temp.denied('deletions close only through Erase', $q$ select public.ad
 select pg_temp.step('consent withdrawal closed with a note', $q$ select public.admin_close_data_request('e8000000-0000-0000-0000-000000000003', 'Marketing messages turned off') $q$);
 select pg_temp.step('erase Dev', $q$ select public.erase_user('e1000000-0000-0000-0000-000000000004', 'e8000000-0000-0000-0000-000000000002') $q$);
 select pg_temp.act_as_server();
-select pg_temp.check('all three requests done with proof', $q$ select count(*) = 3 from public.data_requests where status = 'resolved' and proof is not null $q$);
+select pg_temp.check('deletion and consent requests done with proof; the export waits for the worker to deliver it in the app (part 44)', $q$ select count(*) = 2 from public.data_requests where status = 'resolved' and proof is not null $q$);
 
 -- ---------------------------------------------------------------- Rishta Maasi picks
 select pg_temp.act_as_team('d1000000-0000-0000-0000-000000000002');

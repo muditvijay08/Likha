@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type {
+import type { DataExport, ConsentItem,
   Announcement, BoostState, ConsentNeeded, ConsentReq, CoupleState, CrushLanding, CupidState, DueCheckin, GiftLanding, Invites, SevenState, Story, TravelCity, TravelState, Universe,
   AccountState, DateShare, History, Invoice, MyProfile, Notice, NotifPrefs, ProfilePatch, ReportReason, Ticket, Toolkit, TrustedContact,
   CrushCheck, GiftItem, MaasiState, PaymentStatus, ReadingFull, ReadingItem, UpiApp, Wallet,
@@ -513,10 +513,25 @@ export class SupabaseApi implements Api {
   async myReadings() { return this.rpc<ReadingItem[]>("my_readings"); }
   async setSuitsSort(on: boolean) { await this.rpc("set_suits_sort", { p_on: on }, "Discover"); }
   async buyCheckPack() { return this.rpc<number>("buy_check_pack", {}, "5-pack"); }
-  async createCrushCheck(name: string, phone: string, relation: string, dob: string | null) {
-    return this.rpc<{ token: string; reading_id: string; prepaid: boolean }>("create_crush_check",
-      { p_name: name, p_phone: phone, p_relation: relation, p_dob: dob }, "Check With Anyone");
+  async createCrushCheck(name: string, phone: string, relation: string, dob: string | null, confirm = false) {
+    const args = { p_name: name, p_phone: phone, p_relation: relation, p_dob: dob };
+    // p_confirm arrived with part 44; until a database has it, call the old signature
+    let res = await this.sb.rpc("create_crush_check", { ...args, p_confirm: confirm });
+    if (res.error && /PGRST202|Could not find the function/i.test(`${res.error.code} ${res.error.message}`)) res = await this.sb.rpc("create_crush_check", args);
+    fail(res.error, "Check With Anyone");
+    return res.data as { token: string; reading_id: string; prepaid: boolean };
   }
+  async requestMyData() { return this.rpc<string>("request_my_data", {}, "Download my data"); }
+  async myDataExport() {
+    const e = await this.rpc<DataExport | null>("my_data_export", {}, "Download my data");
+    if (e?.path) {
+      const { data } = await this.sb.storage.from("exports").createSignedUrl(e.path, 600, { download: true });
+      return { ...e, url: data?.signedUrl ?? null };
+    }
+    return e;
+  }
+  async myConsents() { return this.rpc<ConsentItem[]>("my_consents", {}, "Consents"); }
+  async withdrawConsent(key: string) { await this.rpc<void>("withdraw_consent", { p_key: key }, "Consents"); }
   async myCrushChecks() { return this.rpc<{ prepaid: number; checks: CrushCheck[] }>("my_crush_checks"); }
   async sendGift(name: string, phone: string, kind: string, note: string, deliverOn: string) {
     return this.rpc<string>("send_gift", { p_name: name, p_phone: phone, p_kind: kind, p_note: note || null, p_deliver_on: deliverOn }, "Gift");

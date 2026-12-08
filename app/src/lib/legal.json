@@ -144,7 +144,7 @@
   ],
   [
    "li",
-   "You can download or delete your data any time from Settings."
+   "You can download your data, withdraw optional consents or delete your account any time from Settings."
   ],
   [
    "h2",
@@ -164,7 +164,7 @@
   ],
   [
    "li",
-   "Selfie: to check you are real. Deleted right after the check."
+   "Selfie: to check you are real. Kept privately until the check or a team review is done, then deleted."
   ],
   [
    "li",
@@ -172,7 +172,15 @@
   ],
   [
    "li",
-   "Chats: to deliver messages. Read only if someone reports them, and only the last 50 messages."
+   "Chats: to deliver messages. Read by our team only if someone reports the chat, and only its last 50 messages. Every read is logged."
+  ],
+  [
+   "li",
+   "Saathi chats: to reply to you. Saved memories are off unless you turn them on and approve each one."
+  ],
+  [
+   "li",
+   "Other people's details you give us (Check With Anyone, Why Not): first name, phone and birth date, only after you confirm you may share them. Birth details for Why Not are wiped once the reading is written; Check With Anyone details are wiped after 30 days if they don't join."
   ],
   [
    "li",
@@ -184,7 +192,7 @@
   ],
   [
    "p",
-   "We ask for your consent for each purpose when you sign up, as India's Digital Personal Data Protection Act requires. You can withdraw any optional consent in Settings, such as WhatsApp offers."
+   "We ask for your consent for each purpose when you sign up, as India's Digital Personal Data Protection Act, 2023 requires. Boxes start unticked. In Settings, under Your data, you can see every consent and withdraw the optional ones, such as offers. Withdrawing doesn't undo what was done before. The consents Likha needs to work (terms, birth details, selfie) are withdrawn by deleting your account."
   ],
   [
    "h2",
@@ -192,11 +200,15 @@
   ],
   [
    "li",
-   "Service providers that run Likha for us (hosting, SMS and WhatsApp codes, payments, selfie checks), under contract and only for that job."
+   "Service providers that run Likha for us, under contract and only for that job: Supabase (database and files), MSG91 (SMS codes and safety messages), Razorpay (payments), and our hosting provider."
   ],
   [
    "li",
-   "Our AI provider, to write readings from chart data. Your name and phone are not sent."
+   "Writing providers outside India: Anthropic (USA) and Google (USA) write readings, Saathi replies and imagined pictures for us. They receive chart data, first names and the messages needed for that reply. We don't send them your phone number, surname or birth place, though anything you type to Saathi reaches them as you wrote it."
+  ],
+  [
+   "li",
+   "Your trusted contacts, only when you use SOS or Share my date, or a date check-in says you need help."
   ],
   [
    "li",
@@ -204,19 +216,39 @@
   ],
   [
    "h2",
+   "Where your data is stored"
+  ],
+  [
+   "p",
+   "Our database and files are in Mumbai, India (Supabase, AWS ap-south-1). Data sent to the writing providers above is processed in the USA."
+  ],
+  [
+   "h2",
    "How long we keep data"
   ],
   [
    "li",
-   "Account data: until you delete your account, then erased within 30 days."
+   "Account data: until you delete your account. 30 days after you delete, it is erased, including photos, voice notes and chat files."
   ],
   [
    "li",
-   "Payment and GST records: as long as tax law requires."
+   "Selfies: deleted once the check is done."
   ],
   [
    "li",
-   "Safety reports: up to 3 years, to stop repeat offenders."
+   "Download my data files: 7 days, then deleted."
+  ],
+  [
+   "li",
+   "Payment and GST records: 8 years, as tax law requires, with your name removed after erasure."
+  ],
+  [
+   "li",
+   "Safety reports and bans: 3 years, to stop repeat offenders. After erasure only a one-way code of the phone number is kept, not the number."
+  ],
+  [
+   "li",
+   "Team activity log: 3 years. Technical logs: 90 days."
   ],
   [
    "h2",
@@ -224,7 +256,7 @@
   ],
   [
    "li",
-   "Download your data: Settings, then Download my data. Emailed within 72 hours."
+   "Download your data: Settings, then Your data, then Download my data. The file is usually ready in minutes and the link works for 7 days."
   ],
   [
    "li",
@@ -236,6 +268,10 @@
   ],
   [
    "li",
+   "Nominate someone: you can name a person to use these rights for you if you die or can't act. Write to our Grievance Officer."
+  ],
+  [
+   "li",
    "Complain to our Grievance Officer, and if unresolved, to the Data Protection Board of India."
   ],
   [
@@ -244,7 +280,11 @@
   ],
   [
    "p",
-   "Data is stored in India (Mumbai region), encrypted at rest and in transit. Birth details are encrypted separately and only the Owner role can view them, with every view logged."
+   "Our database provider encrypts stored data, and every connection uses HTTPS. Birth details sit in a private area that the app and our team console never show. Team members sign in with a code and an authenticator, see only what their role allows, and their actions are logged."
+  ],
+  [
+   "p",
+   "If a breach affects your data, we will tell you and the Data Protection Board of India as the law requires, with what happened and what you can do."
   ],
   [
    "strong",

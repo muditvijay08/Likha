@@ -113,15 +113,15 @@ select pg_temp.check('Rohan cannot read Neha''s reading', $q$select public.readi
 
 \echo ======================= S2 Check With Anyone =======================
 select pg_temp.act_as('f0000000-0000-0000-0000-000000000001');
-select pg_temp.denied('bad phone refused', $q$select public.create_crush_check('Tanvi', '12345')$q$);
-select pg_temp.denied('own number refused, however it is typed', $q$select public.create_crush_check('Me', '096000 00001')$q$);
+select pg_temp.denied('bad phone refused', $q$select public.create_crush_check('Tanvi', '12345', 'crush', null, true)$q$);
+select pg_temp.denied('own number refused, however it is typed', $q$select public.create_crush_check('Me', '096000 00001', 'crush', null, true)$q$);
 select pg_temp.act_as_server();
 select pg_temp.check('phone numbers match with or without +91', $q$select private.phone_hash('+91 97840 22118') = private.phone_hash('9784022118') and private.phone_hash('09784022118') = private.phone_hash('919784022118')$q$);
 select pg_temp.act_as('f0000000-0000-0000-0000-000000000001');
 create temp table b2 as select (public.wallet() ->> 'balance')::int b;
-select pg_temp.check('single check charges 29 (27 with Tara)', $q$select (public.create_crush_check('Tanvi', '+91 97840 22118', 'crush') ->> 'prepaid')::boolean = false$q$);
+select pg_temp.check('single check charges 29 (27 with Tara)', $q$select (public.create_crush_check('Tanvi', '+91 97840 22118', 'crush', null, true) ->> 'prepaid')::boolean = false$q$);
 select pg_temp.check('5-pack: 5 prepaid checks', $q$select public.buy_check_pack() = 5$q$);
-select pg_temp.check('next check uses the pack, not credits', $q$select (public.create_crush_check('Kabir', '9784022119', 'friend') ->> 'prepaid')::boolean$q$);
+select pg_temp.check('next check uses the pack, not credits', $q$select (public.create_crush_check('Kabir', '9784022119', 'friend', null, true) ->> 'prepaid')::boolean$q$);
 select pg_temp.check('4 prepaid left, 2 checks listed', $q$select (c ->> 'prepaid')::int = 4 and jsonb_array_length(c -> 'checks') = 2 from (select public.my_crush_checks() c) x$q$);
 select pg_temp.check('spent 27 + 113 (5-pack with Tara)', $q$select (public.wallet() ->> 'balance')::int = (select b from b2) - 27 - 113$q$);
 select pg_temp.act_as_server();

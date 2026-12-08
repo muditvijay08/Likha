@@ -111,7 +111,7 @@ select pg_temp.step('L4     subscribe to Kick Pass (Razorpay webhook)', $q$selec
 insert into public.daily_kicks (user_id, kick_date, teaser, content) values ('a0000000-0000-0000-0000-000000000001',(now() at time zone 'Asia/Kolkata')::date,'{"vibe":8}','{"fix":"Wear green"}');
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000001');
 select pg_temp.check('H2     Kick Pass unlocks the Kick without credits', $q$select (public.unlock_kick()->>'via') = 'kick_pass'$q$);
-select pg_temp.step('S2     create a crush link for Tanvi (29 cr)', $q$select set_config('test.crush_token', public.create_crush_check('Tanvi','+919800000003','crush')->>'token', false)$q$);
+select pg_temp.step('S2     create a crush link for Tanvi (29 cr)', $q$select set_config('test.crush_token', public.create_crush_check('Tanvi','+919800000003','crush',null,true)->>'token', false)$q$);
 select pg_temp.step('S4     send a birthday gift reading to Priya (99 cr)', $q$select set_config('test.gift_token', public.send_gift('Priya','+919800000004','gift','Happy birthday didi!', current_date), false)$q$);
 select pg_temp.step('F2     share my date with a trusted contact',
   $q$insert into public.trusted_contacts (user_id, name, phone) values (auth.uid(),'Priya','+919800000004');

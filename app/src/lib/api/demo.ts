@@ -1,6 +1,6 @@
 // Demo backend: everything lives in this browser. Used for design reviews and automated tests.
 // OTP code is always 123456. Selfie always passes. The kundli is a fixed sample chart.
-import type {
+import type { DataExport,
   Announcement, BoostState, ConsentNeeded, ConsentReq, CoupleKind, CoupleState, CrushLanding, CupidLink, CupidState, DueCheckin, GiftLanding, Invites, SevenState, Story, StoryEvent,
   TravelCity, TravelState, Universe,
   AccountState, DateShare, History, Invoice, MyProfile, Notice, NotifPrefs, ProfilePatch, ReportReason, Ticket, Toolkit, TrustedContact,
@@ -53,7 +53,7 @@ interface Db {
   // couples and growth
   couples?: Record<string, { otherAt: number; ended?: boolean }>; seven?: Record<string, { reading: string; mine: Record<string, string> }>;
   moments?: Record<string, StoryEvent[]>; checked?: string[]; boostAt?: { id: string; starts: number; ends: number };
-  trip?: { id: string; city: string; from: string; to: string }; consentDone?: string[]; inviteUsed?: string; cupidFrom?: string;
+  trip?: { id: string; city: string; from: string; to: string }; consentDone?: string[]; dataExport?: DataExport; withdrawn?: string[]; inviteUsed?: string; cupidFrom?: string;
   cupid?: { links: CupidLink[]; kyc: string | null; mode?: "credits" | "cash" };
   dates?: Record<string, (Omit<DatePlan, "phase" | "both_again"> & { other_again?: "yes" | "maybe" | "no" })[]>;
   intent?: Record<string, IntentAnswers>;
@@ -633,8 +633,10 @@ export class DemoApi implements Api {
     this.edit((d) => { d.suitsSort = on; });
   }
   async buyCheckPack() { this.spend("check_anyone_5"); this.edit((d) => { d.prepaid = (d.prepaid ?? 0) + 5; }); return this.load().prepaid!; }
-  async createCrushCheck(name: string, phone: string, relation: string) {
+  async createCrushCheck(name: string, phone: string, relation: string, _dob: string | null = null, confirm = false) {
+    if (!confirm) throw new Error("Please confirm you may use their details.");
     if (!name.trim()) throw new Error("Their first name, please.");
+    if (/\s/.test(name.trim())) throw new Error("First name only, please.");
     if (!/^(91)?[6-9]\d{9}$/.test(phone.replace(/\D/g, "").replace(/^0/, ""))) throw new Error("Enter a valid Indian mobile number.");
     const pre = (this.load().prepaid ?? 0) > 0;
     if (pre) this.edit((d) => { d.prepaid = (d.prepaid ?? 0) - 1; }); else this.spend("check_anyone");
@@ -642,6 +644,25 @@ export class DemoApi implements Api {
       expires_at: new Date(Date.now() + 30 * 864e5).toISOString(), reading_id: crypto.randomUUID(), status: "pending_consent" };
     this.edit((d) => { d.crush = [c, ...(d.crush ?? [])]; });
     return { token: c.token, reading_id: c.reading_id, prepaid: pre };
+  }
+  async requestMyData() {
+    await wait(); const id = crypto.randomUUID();
+    this.edit((d) => { d.dataExport = { id, status: "resolved", requested_at: new Date().toISOString(), ready_at: new Date().toISOString(), path: null, expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }; });
+    return id;
+  }
+  async myDataExport() {
+    const e = this.load().dataExport; if (!e) return null;
+    const db = this.load(); const { signedIn: _s, ...mine } = db;
+    return { ...e, url: URL.createObjectURL(new Blob([JSON.stringify({ note: "Demo data from this browser only", ...mine }, null, 2)], { type: "application/json" })) };
+  }
+  async myConsents() {
+    const db = this.load(); const at = new Date().toISOString();
+    return db.consents.map((c) => { const [key, version] = c.split("@");
+      return { key, version: version ?? "1", granted_at: at, withdrawn_at: (db.withdrawn ?? []).includes(key) ? at : null, required: ["terms_privacy", "birth_matching", "selfie"].includes(key) }; });
+  }
+  async withdrawConsent(key: string) {
+    if (["terms_privacy", "birth_matching", "selfie"].includes(key)) throw new Error("Likha can't work without this one. To withdraw it, delete your account in Settings");
+    this.edit((d) => { d.withdrawn = [...new Set([...(d.withdrawn ?? []), key])]; });
   }
   async myCrushChecks() { const db = this.load(); return { prepaid: db.prepaid ?? 0, checks: db.crush ?? [] }; }
   async sendGift(name: string, phone: string, kind: string, note: string, deliverOn: string) {

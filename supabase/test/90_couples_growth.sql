@@ -180,7 +180,7 @@ select pg_temp.act_as('b1000000-0000-0000-0000-000000000005');
 select pg_temp.check('a new member redeems Aarav''s code', $q$select public.redeem_invite((select code from inv))$q$);
 select pg_temp.act_as('b1000000-0000-0000-0000-000000000002');
 select pg_temp.check('Aarav sees Tanvi joined', $q$select public.my_invites() -> 'invites' -> 0 ->> 'first_name' = 'Tanvi'$q$);
-select pg_temp.check('Check With Anyone to Tanvi''s number', $q$select public.create_crush_check('Tanvi', '97840 22118') ? 'token'$q$);
+select pg_temp.check('Check With Anyone to Tanvi''s number', $q$select public.create_crush_check('Tanvi', '97840 22118', 'crush', null, true) ? 'token'$q$);
 select pg_temp.check('gift to Priya', $q$select length(public.send_gift('Priya', '+91 94140 55302', 'gift', 'Happy birthday didi!', current_date)) > 5$q$);
 select pg_temp.act_as_server();
 create temp table tok as select (select token from public.crush_checks limit 1) crush, (select token from public.gifts limit 1) gift,
