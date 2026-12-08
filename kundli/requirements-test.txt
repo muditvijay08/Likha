@@ -1,0 +1,4 @@
+# Test-only: pytest, and the HTTP client the FastAPI/Starlette test client needs (newer Starlette asks for httpx2)
+pytest
+httpx
+httpx2

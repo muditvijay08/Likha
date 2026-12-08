@@ -52,7 +52,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip, cache-dependency-path: kundli/requirements*.txt }
       - working-directory: kundli
-        run: pip install -q -r requirements.txt pytest && pytest -q tests
+        run: pip install -q -r requirements.txt -r requirements-test.txt && pytest -q tests
 
   web:
     runs-on: ubuntu-latest
