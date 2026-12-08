@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { KundliChart, SIGN_HI, signIndex } from "@/components/KundliChart";
-import { BackButton, Primary, Screen } from "@/components/ui";
+import { BackButton, Primary, Screen, useDialog } from "@/components/ui";
 import { Button, NightSky, Rise } from "@/components/kit";
 import { api, type MyChart } from "@/lib/api";
 import { useGuard } from "@/lib/guard";
@@ -54,6 +54,7 @@ export default function Kundli() {
 
   const sm = chart?.summary;
   const [card, setCard] = useState(false);
+  const cardRef = useDialog<HTMLDivElement>(card, () => setCard(false));
 
   if (!chart) return (
     <Screen style={{ gap: 16 }}>
@@ -102,7 +103,7 @@ export default function Kundli() {
         </div>
       </main>
       {card && (
-        <div role="dialog" aria-modal="true" aria-label="Your kundli story card" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70 p-6"
+        <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Your kundli story card" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70 p-6"
           onClick={() => setCard(false)}>
           <NightSky seed={signIndex(sm!.moon_sign) + 11} className="aspect-[9/16] w-full max-w-[300px] rounded-[14px] border border-white/15 shadow-2xl">
             <div className="flex h-full flex-col items-center justify-between gap-3 p-6 text-center">

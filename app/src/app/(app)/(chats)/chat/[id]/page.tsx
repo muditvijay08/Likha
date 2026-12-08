@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ErrorNote, useAction } from "@/components/ui";
+import { ErrorNote, useAction, useDialog } from "@/components/ui";
 import { Avatar, SampleTag, price, useApp, useTried } from "@/components/app";
 import { api, type ChatData, type Msg } from "@/lib/api";
 import { clock, goldenHours } from "@/lib/panchang";
@@ -35,6 +35,7 @@ function Chat() {
   const [gone, setGone] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [sheet, setSheet] = useState(q.get("opener") === "1");
+  const sheetRef = useDialog<HTMLDivElement>(sheet, () => setSheet(false));
   const [openers, setOpeners] = useState<string[] | null>(null);
   const [rec, setRec] = useState<MediaRecorder | null>(null);
   const end = useRef<HTMLDivElement | null>(null);
@@ -214,10 +215,10 @@ function Chat() {
       </div>
 
       {sheet && (
-        <div role="dialog" aria-modal="true" aria-label="Cupid openers" onClick={() => setSheet(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(30,24,56,.4)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <div ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="cupid-openers-title" onClick={() => setSheet(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(17,17,17,.4)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
           <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, background: "#fff", borderRadius: "24px 24px 0 0", padding: "20px 20px calc(24px + env(safe-area-inset-bottom))", display: "flex", flexDirection: "column", gap: 12 }}>
-            <strong className="serif" style={{ fontSize: 20 }}>Cupid openers</strong>
+            <strong id="cupid-openers-title" className="serif" style={{ fontSize: 20 }}>Cupid openers</strong>
             {openers ? <>
               <span className="sub">Tap one to put it in your message box. Edit it so it sounds like you.</span>
               {openers.map((o) => <button key={o} type="button" className="rcard" onClick={() => { setText(o); setSheet(false); }} style={{ fontSize: 14, lineHeight: 1.4 }}>{o}</button>)}
@@ -247,7 +248,7 @@ const Lines = memo(function Lines({ lines, other, onRetry }: { lines: Line[]; ot
           borderRadius: m.mine ? "18px 18px 6px 18px" : "18px 18px 18px 6px", background: m.mine ? "var(--saffron)" : "#fff", border: m.mine ? 0 : "1px solid var(--line)",
           opacity: m.held || m.pending ? 0.6 : 1, outline: m.failed ? "2px solid var(--red)" : undefined }}>
           <span className="sr">{m.mine ? "You" : other} said, {new Date(m.created_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}: </span>
-          {m.kind === "voice" ? (m.media_url ? <audio controls src={m.media_url} style={{ height: 32, maxWidth: 220 }} aria-label="Voice note" /> : "Voice note") : m.body}
+          {m.kind === "voice" ? (m.media_url ? <audio controls src={m.media_url} style={{ height: 32, maxWidth: 220 }} aria-label="Voice note" /> : "Voice note") : <span className="msg-body">{m.body}</span>}
         </div>
         {m.failed && <button type="button" onClick={() => onRetry(m)} className="btn text sm" style={{ alignSelf: "flex-end", fontSize: 12, color: "var(--red)", padding: "2px 4px", minHeight: 0 }}>Not sent. Try again</button>}
         {m.held && <span style={{ alignSelf: "flex-end", fontSize: 11, color: "var(--red)" }}>Not delivered: no numbers or links in the first few messages, for everyone&apos;s safety.</span>}

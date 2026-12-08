@@ -34,14 +34,14 @@ function KundliArt() {
         <path className="ln soft" pathLength={1} d="M20 20L380 380" />
         <path className="ln soft" pathLength={1} d="M380 20L20 380" />
         <path className="ln" pathLength={1} d="M200 20L380 200L200 380L20 200Z" />
-        <circle cx="200" cy="200" r="74" fill="#1C1442" stroke="rgba(255,176,32,.5)" strokeWidth="1.2" />
+        <circle cx="200" cy="200" r="74" fill="#1F1C19" stroke="rgba(255,176,32,.5)" strokeWidth="1.2" />
         {HOUSES.map(([x, y], i) => <text key={i} className="glyph" x={x} y={y} textAnchor="middle" dominantBaseline="middle">{((i + 4) % 12) + 1}</text>)}
         <path className="moon" d="M128 222a12 12 0 1 0 12 -16a9 9 0 1 1 -12 16z" />
         <path className="moon" d="M300 222a12 12 0 1 0 12 -16a9 9 0 1 1 -12 16z" />
       </svg>
       <div className="gunas"><b className="count" aria-hidden="true" /><span>of 36 Gunas</span></div>
-      <div className="k-card her"><span className="av" style={{ background: "#FFEDDE", color: "#FF5A1F" }}>R</span><span>Riya, 26<small>Jodi Score 92/100</small></span></div>
-      <div className="k-card him"><span className="av" style={{ background: "#E3ECFF", color: "#2F6FE0" }}>A</span><span>Aarav, 28<small>Meen Moon</small></span></div>
+      <div className="k-card her"><span className="av" style={{ background: "#FFEDDE", color: "#111111" }}>R</span><span>Riya, 26<small>Jodi Score 92/100</small></span></div>
+      <div className="k-card him"><span className="av" style={{ background: "#FFEDDE", color: "#111111" }}>A</span><span>Aarav, 28<small>Meen Moon</small></span></div>
       <span className="sample">Sample profiles</span>
     </div>
   );
@@ -146,7 +146,7 @@ export default function Home() {
         <div className="wrap grid">
           <div className="stack" style={{ gap: 16 }}>
             <h2>Got a crush? See if it&apos;s written in the stars.</h2>
-            <p className="lead" style={{ color: "#FFE3EC" }}>Check how your Moon signs get along for free, then send them an invite from your own WhatsApp to unlock the full match together.</p>
+            <p className="lead">Check how your Moon signs get along for free, then send them an invite from your own WhatsApp to unlock the full match together.</p>
             <div><Link className="pill-btn lg" href="/check-your-crush">Check your crush</Link></div>
           </div>
           <div className="pair" aria-hidden="true"><span>Y</span><span>?</span></div>

@@ -52,9 +52,22 @@ await page.fill("#msg", "call me 9829012345");
 await btn("Send").click();
 ok(await seen(page.getByText(/Not delivered: no numbers or links/)), "Chat: phone number in early messages is held, sender told why");
 await btn("Record voice note").click();
+ok(await seen(page.getByText("Voice notes open once you've both sent 3 messages.")), "Chat: voice notes wait until both have sent 3 messages");
+// both send a few more texts (seeded: the demo sample replies only once), then voice notes open
+await page.evaluate(() => {
+  const d = JSON.parse(localStorage.getItem("likha-demo-db")); const c = d.chats["m-s-sanya"]; const t = Date.now();
+  for (let i = 0; i < 3; i++) { c.push({ id: `seed-me-${i}`, mine: true, kind: "text", body: `seed ${i}`, held: false, read_at: null, created_at: new Date(t + i * 2).toISOString() });
+    c.push({ id: `seed-them-${i}`, mine: false, kind: "text", body: `reply ${i}`, held: false, read_at: null, created_at: new Date(t + i * 2 + 1).toISOString() }); }
+  localStorage.setItem("likha-demo-db", JSON.stringify(d));
+});
+await page.reload();
+await page.getByText("reply 2").waitFor();
+await btn("Record voice note").click();
 await page.waitForTimeout(1500);
 await btn("Stop and send voice note").click();
 ok(await seen(page.getByRole("img", { name: "Voice note" }).or(page.locator("audio")), 6000), "Chat: voice note recorded and sent");
+// take the seeded texts out again, so the rest of the run sees the chat as before
+await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("likha-demo-db")); d.chats["m-s-sanya"] = d.chats["m-s-sanya"].filter((m) => !String(m.id).startsWith("seed-")); localStorage.setItem("likha-demo-db", JSON.stringify(d)); });
 await shot("02-chat");
 await page.getByRole("button", { name: /Cupid suggestions/ }).click();
 await btn("Get 3 openers · 15 credits").click();

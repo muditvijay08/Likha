@@ -27,7 +27,7 @@ export default function WalletPage() {
       </div>
       {w.expiring && <div className="note"><span><strong>{w.expiring.credits} bonus credits</strong> expire on {new Date(w.expiring.on).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}. Bought credits never expire.</span></div>}
 
-      <Link href="/tiers" aria-label="Activity tier" style={{ padding: "18px 20px", borderRadius: 12, background: "#FFF8EF", border: "1px solid #9C88E6", display: "flex", flexDirection: "column", gap: 12, color: "var(--ink)", textDecoration: "none" }}>
+      <Link href="/tiers" aria-label="Activity tier" style={{ padding: "18px 20px", borderRadius: 12, background: "#FFF8EF", border: "1px solid var(--line)", display: "flex", flexDirection: "column", gap: 12, color: "var(--ink)", textDecoration: "none" }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <div className="stack" style={{ gap: 2 }}>
             <span style={{ fontSize: 12, color: "var(--muted)" }}>Your tier<Info text="Tiers grow with real conversations and Kick streaks. Higher tier, bigger credit discount." /></span>

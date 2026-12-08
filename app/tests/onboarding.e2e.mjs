@@ -120,12 +120,21 @@ page.on("console", (m) => { if (/Content Security Policy|Refused to (load|connec
   ok(await page.getByText(`Last step. All ${gender === "woman" ? 150 : 70} credits unlock after it.`).isVisible(), `${name}: last step message`);
   await page.getByRole("radio", { name: "Any city" }).click();
   await shot("11-preferences");
-  await click(expectLive ? "Build my kundli" : "Continue");
+  if (!expectLive) ok(await page.getByText(/everything except Discover works now/).isVisible(), `${name}: ${city} isn't live, and says what works anyway`);
+  await click("Build my kundli");
 
   if (!expectLive) {
-    await page.waitForURL("**/waitlist");
+    // pre-launch: the kundli reveal and the app, with Discover saying the city opens soon
+    await page.waitForURL("**/kundli");
+    await page.getByText("YOUR KUNDLI IS READY").waitFor({ timeout: 15000 });
+    ok(true, `${name}: ${city} isn't live, but the kundli reveal still comes`);
+    await page.goto(`${BASE}/discover`);
+    ok(await page.getByText(`${city} opens soon`).waitFor({ timeout: 10000 }).then(() => true, () => false), `${name}: Discover says ${city} opens soon`);
+    ok(await page.getByRole("link", { name: /Check With Anyone/ }).isVisible(), `${name}: things that work today are listed`);
+    await shot("12-opening-soon");
+    await page.goto(`${BASE}/waitlist`);
     await page.getByText(/your stars are aligning/).waitFor();
-    ok(await page.getByText(`${city}, your stars are aligning`).isVisible(), `${name}: ${city} is not live, so waitlist`);
+    ok(await page.getByText(`${city}, your stars are aligning`).isVisible(), `${name}: waitlist page still shows the place in line`);
     await shot("12-waitlist");
   } else {
     await page.waitForURL("**/kundli");

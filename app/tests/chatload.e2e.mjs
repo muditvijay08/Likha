@@ -58,12 +58,12 @@ ok(slow.length === 0, `70 messages each show at once, box clears every time ${sl
 ok(total < 30000, `70 messages sent in ${(total / 1000).toFixed(1)} s`);
 await page.waitForTimeout(1500);
 const counts = await page.evaluate(() => {
-  const t = [...document.querySelectorAll("div")].filter((d) => d.children.length === 0).map((d) => d.textContent ?? "").filter((x) => /^Quick message \d+$/.test(x));
+  const t = [...document.querySelectorAll(".msg-body")].map((d) => d.textContent ?? "").filter((x) => /^Quick message \d+$/.test(x));
   return { all: t.length, unique: new Set(t).size };
 });
 ok(counts.all === 70 && counts.unique === 70, `No duplicates or missing messages (${counts.unique}/70)`);
 ok(!(await page.getByText("Sending…").count()), "Every message confirmed by the server");
-ok(!(await page.getByText("Not sent · tap to try again").count()), "None failed");
+ok(!(await page.getByText("Not sent. Try again").count()), "None failed");
 
 // order is kept: the last message is on screen at the bottom
 ok(await page.getByText("Quick message 70", { exact: true }).isVisible(), "Chat follows to the newest message");
@@ -76,7 +76,7 @@ ok(await seen(page.getByText("Earlier message 1", { exact: true })), "Load earli
 // reload: everything persisted, nothing doubled
 await page.reload();
 ok(await seen(page.getByText("Quick message 70", { exact: true })), "After a reload the last message is there");
-const after = await page.evaluate(() => [...document.querySelectorAll("div")].filter((d) => d.children.length === 0).map((d) => d.textContent ?? "").filter((x) => /^Quick message \d+$/.test(x)).length);
+const after = await page.evaluate(() => [...document.querySelectorAll(".msg-body")].map((d) => d.textContent ?? "").filter((x) => /^Quick message \d+$/.test(x)).length);
 ok(after === 70, `After a reload: 70 quick messages, no doubles (${after})`);
 
 // live "Seen": a fresh chat where the sample reads and replies (demo)

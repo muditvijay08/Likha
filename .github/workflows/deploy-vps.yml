@@ -64,6 +64,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q -r kundli/requirements.txt      # the Moon-sign unit test compares with the engine
+      - name: Design rules (no old purple, no blue for one gender)
+        run: |
+          if grep -rnE "#1C1442|#2E2464|#241C46|#3A2A6B|#9C88E6|#E3D8FF|#F0ECF8|rgba\((29|30), ?24, ?56" app/src; then echo "Old purple colours found (CLAUDE.md design system)"; exit 1; fi
       - name: App type-check and unit tests
         working-directory: app
         run: npm ci --no-audit --no-fund && npx tsc --noEmit -p . && node --experimental-strip-types --test tests/unit/*.test.ts

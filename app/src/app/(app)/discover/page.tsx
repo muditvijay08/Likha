@@ -76,7 +76,7 @@ export default function Discover() {
         {card && <LiveStrip />}{/* never next to "you've seen everyone" */}
 
         {cards === null ? <div className="skel" style={{ height: 460 }} /> : card ? <>
-          <article className="disc-card overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_10px_30px_-18px_rgba(29,24,56,.45)]">
+          <article className="disc-card overflow-hidden rounded-[14px] border border-line bg-card shadow-[0_10px_30px_-18px_rgba(17,17,17,.45)]">
             <div className="relative">
               {card.photos.length ? <PhotoBlock name={card.first_name} photos={card.photos} height={380} /> : <MoonPortrait name={card.first_name} moonSign={card.moon_sign} className="h-[380px]" />}
               {/* score first: Gunas big, Jodi explained */}
@@ -102,7 +102,7 @@ export default function Discover() {
                 {card.liked_me && <Badge tone="action" className="bg-action text-ink">Likes you</Badge>}
                 <SampleTag on={card.is_sample} />
               </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-5 pb-4 pt-16 text-white">
+              <div className="disc-name absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-5 pb-4 pt-16 text-white">
                 <h1 className="m-0 font-serif text-[30px] font-[560] leading-tight">
                   <Link href={`/profile/${card.id}`} className="text-white no-underline hover:text-white">{card.first_name}{card.age ? `, ${card.age}` : ""}</Link>
                 </h1>
@@ -110,6 +110,10 @@ export default function Discover() {
               </div>
             </div>
             <div className="flex flex-col gap-2.5 px-5 pb-5 pt-4">
+              <div className="desk-only flex-col gap-1">
+                <h2 className="m-0 font-serif text-[30px] font-[560] leading-tight"><Link href={`/profile/${card.id}`} className="text-ink no-underline">{card.first_name}{card.age ? `, ${card.age}` : ""}</Link></h2>
+                <div className="font-sans text-sm text-muted">{[card.profession, card.city].filter(Boolean).join(" · ")}</div>
+              </div>
               {card.moon_sign && <div className="font-sans text-sm text-ink">{card.moon_sign} Moon · {card.nakshatra} · {manglikLabel(card.manglik, card.manglik_note)}<Info cls="tip-up" text={manglikText(card.manglik, card.manglik_note, card.time_approx).detail ? `${manglikText(card.manglik, card.manglik_note, card.time_approx).detail} ${MANGLIK_TIP}` : MANGLIK_TIP} /></div>}
               {card.summary && <p className="m-0 font-sans text-[15px] leading-relaxed text-muted">{card.summary}</p>}
               <Link href={`/profile/${card.id}`} className="no-underline"><IntelLine card={card} /></Link>
@@ -136,7 +140,7 @@ export default function Discover() {
 
 const COMPANIONS = [
   { v: "chandni", name: "Chandni", line: "Warm, playful, remembers your day", bg: "linear-gradient(135deg, #FFD2BC, #FFD2BC)" },
-  { v: "dhruv", name: "Dhruv", line: "Calm, witty, steady advice", bg: "linear-gradient(135deg, #FFD2BC, #A7D8F0)" },
+  { v: "dhruv", name: "Dhruv", line: "Calm, witty, steady advice", bg: "linear-gradient(135deg, #FFD2BC, #FFD2BC)" },
 ] as const;
 
 function EmptySky({ city, filters, onWiden }: { city: string; filters: Filters | null; onWiden(): Promise<void> }) {

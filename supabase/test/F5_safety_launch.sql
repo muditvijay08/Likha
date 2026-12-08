@@ -282,3 +282,17 @@ select pg_temp.check('a cancelled Manglik is told apart from not Manglik', $q$se
 select pg_temp.check('not Manglik has no note', $q$select private.manglik_note(false, null) is null$q$);
 select pg_temp.check('Manglik carries where Mars sits', $q$select private.manglik_note(true, 'Mars in house 8 from Lagna') = 'Mars in house 8 from Lagna'$q$);
 select pg_temp.check('the card carries the cancellation and whether the birth time is approximate', $q$select (private.card('f5000000-0000-0000-0000-000000000001') ->> 'manglik_note') = 'cancelled: Jupiter with or aspecting Mars' and (private.card('f5000000-0000-0000-0000-000000000001') ? 'time_approx')$q$);
+
+\echo ======================= Under-18 sign-ups (part 46) =======================
+select pg_temp.act_as_server();
+insert into auth.users (id, phone) values ('f5000000-0000-0000-0000-00000000c0c1', '+919857000099');
+insert into public.profiles (id, first_name, gender) values ('f5000000-0000-0000-0000-00000000c0c1', 'Kid', 'man');
+select pg_temp.act_as('f5000000-0000-0000-0000-00000000c0c1');
+select pg_temp.check('an under-18 birth date ends the sign-up', $q$select public.save_birth_details((current_date - interval '15 years')::date, '10:00', 'Jaipur', 'x', 26.9, 75.7, 'Asia/Kolkata', 330) = 'under_age'$q$);
+select pg_temp.act_as_server();
+select pg_temp.check('everything they entered is erased', $q$select not exists (select 1 from auth.users where id = 'f5000000-0000-0000-0000-00000000c0c1') and not exists (select 1 from public.profiles where id = 'f5000000-0000-0000-0000-00000000c0c1')$q$);
+select pg_temp.check('only a code of the number is kept, until they turn 18, never the date', $q$select exists (select 1 from private.erased_records where kind = 'under_age' and phone_hash = private.phone_hash('+919857000099') and keep_until::date = current_date + interval '3 years' and data = '{}')$q$);
+select pg_temp.denied('the same number can''t start again with an older year', $q$insert into auth.users (id, phone) values ('f5000000-0000-0000-0000-00000000c0c2', '+919857000099'); insert into public.profiles (id, first_name, gender) values ('f5000000-0000-0000-0000-00000000c0c2', 'Kid', 'man')$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+select pg_temp.check('an adult''s birth details save as before', $q$select public.save_birth_details('1996-05-01', '07:30', 'Jaipur', 'x', 26.9, 75.7, 'Asia/Kolkata', 330) in ('ok')$q$);
+select pg_temp.denied('a date in the future is refused', $q$select public.save_birth_details((current_date + 1), '07:30', 'Jaipur', 'x', 26.9, 75.7, 'Asia/Kolkata', 330)$q$);

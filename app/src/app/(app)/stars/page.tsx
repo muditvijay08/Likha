@@ -76,7 +76,7 @@ export default function Stars() {
                   <Avatar name={c.first_name} photo={c.photos[0]} size={56} style={{ border: "2px solid #fff", fontSize: 22 }} />
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 700 }}>{c.first_name}</span>
-                <span style={{ marginTop: -6, fontSize: 11, color: "var(--gold)", fontWeight: 700 }}>{c.gunas != null ? `${c.gunas}/36` : "…"}</span>
+                <span style={{ marginTop: -6, fontSize: 11, color: "var(--g-ink)", fontWeight: 700 }}>{c.gunas != null ? `${c.gunas}/36` : "…"}</span>
               </Link>
             ))}
           </div>
@@ -84,7 +84,7 @@ export default function Stars() {
       </section>
       <div className="grid2" style={{ gap: 10 }}>
         <Link href="/likes" style={{ display: "flex", flexDirection: "column", gap: 4, padding: 14, borderRadius: 12, background: "var(--rose-soft)", color: "var(--ink)", textDecoration: "none" }}>
-          <span className="serif" style={{ fontSize: 26, fontWeight: 600, color: "var(--rose)" }}>{home.likes_count}</span>
+          <span className="serif" style={{ fontSize: 26, fontWeight: 600, color: "var(--g-ink)" }}>{home.likes_count}</span>
           <strong style={{ fontSize: 14 }}>{home.likes_count === 1 ? "person likes you" : "people like you"}</strong><span style={{ fontSize: 12, color: "#9A3412" }}>See them, it&apos;s free</span>
         </Link>
         {golden && matches[0] ? (

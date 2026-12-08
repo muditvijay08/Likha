@@ -26,7 +26,7 @@ export default function Tiers() {
         const i = order.indexOf(x.key), here = i === mine, done = i < mine;
         return (
           <article key={x.key} style={{ padding: 16, borderRadius: 12, display: "flex", flexDirection: "column", gap: 8,
-            background: here ? "#FFF8EF" : "#fff", border: here ? "1.5px solid #9C88E6" : "1px solid var(--line)", opacity: done ? 0.75 : 1 }}>
+            background: here ? "#FFF8EF" : "#fff", border: here ? "1.5px solid var(--line)" : "1px solid var(--line)", opacity: done ? 0.75 : 1 }}>
             <div className="row" style={{ justifyContent: "space-between" }}><strong className="serif" style={{ fontSize: 20 }}>{x.label}</strong>
               <span style={{ fontSize: 13, fontWeight: 700, color: here ? "#C2410C" : "var(--muted)" }}>{here ? `You're here · ${x.discount}% off` : `${x.discount}% off`}</span></div>
             <span style={{ fontSize: 13, color: "#3A3632" }}>{x.min_conversations > 0 ? `${x.min_conversations}+ real conversations and a ${x.min_streak_days}-day Kick streak. ` : ""}{PERKS[x.key]}</span>

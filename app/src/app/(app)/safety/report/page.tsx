@@ -29,7 +29,7 @@ function Report() {
 
   if (step === "choose") return (
     <div className="app-body" style={{ justifyContent: "flex-end", minHeight: "calc(100dvh - 120px)" }}>
-      <section role="dialog" aria-label={`Unmatch or block ${name}`} className="stack" style={{ gap: 10, padding: 20, borderRadius: 12, background: "#fff", boxShadow: "0 -8px 30px rgba(30,24,56,.12)" }}>
+      <section role="dialog" aria-label={`Unmatch or block ${name}`} className="stack" style={{ gap: 10, padding: 20, borderRadius: 12, background: "#fff", boxShadow: "0 -8px 30px rgba(17,17,17,.12)" }}>
         <span aria-hidden="true" style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 999, background: "var(--line)" }} />
         <h1 className="serif" style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>Unmatch or block {name}?</h1>
         <button type="button" className="rcard" onClick={unmatch} disabled={busy}><span className="stack" style={{ gap: 2 }}><strong>Unmatch</strong>

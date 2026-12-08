@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BackButton, ErrorNote, useAction } from "@/components/ui";
+import { BackButton, ErrorNote, useAction, useDialog } from "@/components/ui";
 import { useApp } from "@/components/app";
 import { api, type EventCard } from "@/lib/api";
 import { catLabel, whenLine } from "@/lib/events";
@@ -14,6 +14,7 @@ export default function EventView() {
   const [e, setE] = useState<EventCard | null | undefined>(undefined);
   const [report, setReport] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const cancelRef = useDialog<HTMLDivElement>(confirmCancel, () => setConfirmCancel(false), false);
   const { busy, error, run } = useAction();
   useEffect(() => { api().event(id).then(setE).catch(() => setE(null)); }, [id]);
 
@@ -41,7 +42,7 @@ export default function EventView() {
 
       {e.status === "approved" && (
         <section className="stack" style={{ gap: 4 }} aria-label="Who's coming">
-          <span style={{ fontSize: 15 }}><strong style={{ color: "var(--action)" }}>{e.going}</strong> going · <strong>{e.interested}</strong> interested</span>
+          <span style={{ fontSize: 15 }}><strong style={{ color: "var(--g-ink)" }}>{e.going}</strong> going · <strong>{e.interested}</strong> interested</span>
           {(e.matches_going > 0 || e.strong_going > 0) && <span className="small">
             {e.matches_going > 0 && `${e.matches_going} of your matches ${e.matches_going === 1 ? "is" : "are"} going. `}
             {e.strong_going > 0 && `${e.strong_going} ${e.strong_going === 1 ? "person" : "people"} going ${e.strong_going === 1 ? "is a" : "are"} strong Guna ${e.strong_going === 1 ? "match" : "matches"} (25+) for you.`}</span>}
@@ -54,7 +55,7 @@ export default function EventView() {
         {e.status === "rejected" && <div className="note"><span>Not approved: {e.status_reason ?? "it didn't meet the event rules"}. You can post a new one.</span></div>}
         {e.status === "cancelled" && <div className="note"><span>You cancelled this event.</span></div>}
         {(e.status === "pending" || e.status === "approved") && !past && (confirmCancel
-          ? <div className="consent-box" role="alertdialog" aria-label="Cancel event">
+          ? <div ref={cancelRef} className="consent-box" role="alertdialog" aria-label="Cancel event">
               <span style={{ flex: 1 }}>Cancel this event? Everyone who said they&apos;re going is told.</span>
               <span className="row" style={{ gap: 8 }}>
                 <button type="button" className="btn sm" disabled={busy} onClick={() => run(async () => { await api().eventCancel(e.id); setE(await api().event(e.id)); setConfirmCancel(false); })}>Yes, cancel</button>

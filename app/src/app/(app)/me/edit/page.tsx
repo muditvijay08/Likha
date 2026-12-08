@@ -78,7 +78,7 @@ export default function EditProfile() {
               {n === 1 && <span className="main">Main</span>}
               <button type="button" className="x" aria-label={`Remove photo ${n}`} onClick={() => remove(ph.id)}>×</button>
               <button type="button" aria-label={`Replace photo ${n}`} onClick={() => { setSlot(n); file.current?.click(); }} style={{ position: "absolute", inset: "36px 0 0 0", background: "transparent", border: 0 }} />
-              {ph.status === "pending" && <span style={{ position: "absolute", right: 6, bottom: 6, padding: "2px 6px", borderRadius: 6, background: "rgba(30,24,56,.7)", color: "#fff", fontSize: 10 }}>Checking</span>}
+              {ph.status === "pending" && <span style={{ position: "absolute", right: 6, bottom: 6, padding: "2px 6px", borderRadius: 6, background: "rgba(17,17,17,.7)", color: "#fff", fontSize: 10 }}>Checking</span>}
             </div>
           ) : <button key={n} type="button" className="slot" aria-label={`Add photo ${n}`} onClick={() => { setSlot(n); file.current?.click(); }}>+</button>;
         })}

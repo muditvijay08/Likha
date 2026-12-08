@@ -19,7 +19,7 @@ export function resumePath(s: OnboardingState): string {
   if ((s.prompts ?? 0) < 2) return "/vibe";
   if (!s.goal) return "/goal";
   if (!s.has_prefs) return "/preferences";
-  if (s.city.status !== "live") return "/waitlist";
+  // A city that isn't open yet still gets the kundli reveal and the app; only Discover waits (FeatureGate, OpeningSoon).
   if ((s.step ?? 0) < 10) return "/kundli";
   if ((s.step ?? 0) < 11) return "/install";
   return "/home";

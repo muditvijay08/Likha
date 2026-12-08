@@ -30,7 +30,7 @@ export default function Tour() {
     </div>
   );
   const T2 = (
-    <div className="card stack" style={{ gap: 12, borderRadius: 12, padding: 18, boxShadow: "0 12px 30px rgba(30,24,56,.10)", border: 0 }}>
+    <div className="card stack" style={{ gap: 12, borderRadius: 12, padding: 18, boxShadow: "0 12px 30px rgba(17,17,17,.10)", border: 0 }}>
       <span className="kicker" style={{ color: "#C02660" }}>TODAY · {today}</span>
       <div className="grid2" style={{ gap: 8 }}>
         <span className="tile" style={{ background: "#FFF8EF", border: 0 }}><span>Vibe</span><strong style={{ fontFamily: "var(--serif)", fontSize: 20 }}>7/10</strong></span>
@@ -42,7 +42,7 @@ export default function Tour() {
   );
   const T3 = (
     <div className="stack" style={{ gap: 16, alignItems: "center" }}>
-      <div className="card stack" style={{ alignSelf: "flex-start", gap: 8, boxShadow: "0 8px 20px rgba(30,24,56,.08)", border: 0, marginLeft: 20 }}>
+      <div className="card stack" style={{ alignSelf: "flex-start", gap: 8, boxShadow: "0 8px 20px rgba(17,17,17,.08)", border: 0, marginLeft: 20 }}>
         <span style={{ fontSize: 14 }}>Hey, check our Jodi Score?</span>
         <span style={{ padding: "6px 10px", borderRadius: 8, background: "#FFEDDE", color: "#C02660", fontSize: 12, fontWeight: 700 }}>likha.in/crush/…</span>
       </div>
@@ -86,5 +86,5 @@ export default function Tour() {
 function Bubble({ l, x, y, bg, fg }: { l: string; x: number; y: number; bg: string; fg: string }) {
   return <span style={{ position: "absolute", left: x, top: y, width: 80, height: 80, borderRadius: 999, background: bg, color: fg, display: "flex",
     alignItems: "center", justifyContent: "center", fontFamily: "var(--serif)", fontSize: 32, fontWeight: 600, border: "4px solid #fff",
-    boxShadow: "0 6px 16px rgba(30,24,56,.1)" }}>{l}</span>;
+    boxShadow: "0 6px 16px rgba(17,17,17,.1)" }}>{l}</span>;
 }

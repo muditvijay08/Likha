@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PlaceInput } from "@/components/PlaceInput";
-import { ErrorNote, Lock, Primary, Screen, StepHeader, useAction } from "@/components/ui";
+import { ErrorNote, Lock, Primary, Screen, StepHeader, useAction, useDialog } from "@/components/ui";
 import { api, type Place } from "@/lib/api";
 import { useGuard } from "@/lib/guard";
 import { usePersisted } from "@/lib/persist";
@@ -19,6 +19,7 @@ export default function Birth() {
   const [f, setF] = usePersisted("birth", { date: "", time: "", place: null as Place | null, approx: "" as "" | keyof typeof PARTS });
   const { busy, error, run } = useAction();
   const [confirm, setConfirm] = useState(false);
+  const confirmRef = useDialog<HTMLDivElement>(confirm, () => setConfirm(false), false);
   const locked = !!s?.has_birth;
 
   const today = new Date();
@@ -74,7 +75,7 @@ export default function Birth() {
       )}
 
       {confirm && !locked && f.place && (
-        <div className="card" role="alertdialog" aria-label="Check your birth details" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div ref={confirmRef} className="card" role="alertdialog" aria-label="Check your birth details" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <strong style={{ fontSize: 15 }}>Quick check. These lock once saved.</strong>
           <span style={{ fontSize: 14 }}>{new Date(`${f.date}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
             {" · "}{f.time ? new Date(`2000-01-01T${f.time}`).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : `${PARTS[f.approx as keyof typeof PARTS][0]} (approx.)`}{" · "}{f.place.label}</span>

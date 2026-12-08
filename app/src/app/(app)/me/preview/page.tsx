@@ -16,7 +16,7 @@ export default function Preview() {
       <PhotoBlock name={p.first_name} photos={photos} height={270} index={i}>
         <div style={{ position: "absolute", top: 16, left: 16 }}><BackButton href="/me" /></div>
         {photos.length > 1 && <button type="button" aria-label="Next photo" onClick={() => setI((i + 1) % photos.length)} style={{ position: "absolute", inset: "70px 0 30px 40%", background: "transparent", border: 0 }} />}
-        <span style={{ position: "absolute", right: 16, top: 24, padding: "4px 10px", borderRadius: 999, background: "rgba(30,24,56,.75)", color: "#fff", font: "700 11px var(--sans)" }}>Preview: how others see you</span>
+        <span style={{ position: "absolute", right: 16, top: 24, padding: "4px 10px", borderRadius: 999, background: "rgba(17,17,17,.75)", color: "#fff", font: "700 11px var(--sans)" }}>Preview: how others see you</span>
       </PhotoBlock>
       <div style={{ padding: "16px 20px 0", display: "flex", flexDirection: "column", gap: 12 }}>
         <div className="stack" style={{ gap: 2 }}><h1 style={{ margin: 0, fontFamily: "var(--serif)", fontSize: 28, fontWeight: 600 }}>{p.first_name}{p.age ? `, ${p.age}` : ""}</h1>

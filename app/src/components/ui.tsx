@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useFlow } from "@/lib/flow";
 
 export function BackButton({ href }: { href?: string }) {
@@ -97,3 +97,35 @@ export const Lock = () => (
 export const Pin = ({ color = "var(--g)" }: { color?: string }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
 );
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Modal dialogs: focus moves in when it opens, Tab stays inside, Esc closes, and focus returns to what opened it.
+ * For an inline confirm (not modal), pass modal=false: focus moves in and Esc closes, Tab is not trapped.
+ */
+export function useDialog<T extends HTMLElement>(open: boolean, onClose: () => void, modal = true): RefObject<T | null> {
+  const ref = useRef<T | null>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    const el = ref.current;
+    if (!el) return;
+    const items = () => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null || x === document.activeElement);
+    (items()[0] ?? (el.tabIndex < 0 ? (el.tabIndex = -1, el) : el)).focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); close.current(); return; }
+      if (!modal || e.key !== "Tab") return;
+      const list = items(); if (!list.length) { e.preventDefault(); return; }
+      const first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); if (modal && before?.isConnected) before.focus(); };
+  }, [open, modal]);
+  return ref;
+}

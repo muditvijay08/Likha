@@ -80,10 +80,10 @@ const ART: ChartPlanet[] = [["Sun", 5], ["Moon", 7], ["Venus", 7], ["Mars", 10],
   .map(([planet, house]) => ({ planet: planet as string, house: house as number, sign: 0, sign_name: "", retro: false, nakshatra: "" }));
 function Hero() {
   return (
-    <NightSky className="relative h-[300px] flex-none rounded-[14px] shadow-[0_14px_34px_rgba(29,24,56,.22)]">
+    <NightSky className="relative h-[300px] flex-none rounded-[14px] shadow-[0_14px_34px_rgba(17,17,17,.22)]">
       <div className="flex h-[300px] items-center justify-center"><KundliChart lagnaSign={4} planets={ART} tone="night" draw size={220} /></div>
       <StockPhoto name="laugh" eager sizes="(max-width: 480px) 100vw, 480px" />
-      <span style={{ position: "absolute", left: 14, bottom: 14, padding: "6px 12px", borderRadius: 999, background: "rgba(18,14,42,.78)", color: "var(--star)", font: "700 12px var(--sans)" }}>Kundli first, then coffee</span>
+      <span style={{ position: "absolute", left: 14, bottom: 14, padding: "6px 12px", borderRadius: 999, background: "rgba(17,17,17,.78)", color: "var(--star)", font: "700 12px var(--sans)" }}>Kundli first, then coffee</span>
       <span style={{ position: "absolute", right: 12, bottom: 16, fontSize: 10, color: "rgba(255,255,255,.85)", textShadow: "0 1px 2px rgba(0,0,0,.5)" }}>Models · Pexels</span>
     </NightSky>
   );
@@ -119,7 +119,7 @@ function Why({ gender, credits, onGo, onBack }: { gender: Gender; credits: numbe
   const w = WHY[gender] ?? WHY.woman;
   return (
     <Screen style={{ gap: 18, paddingTop: 0 }}>
-      <div style={{ position: "relative", margin: "0 -24px", height: 300, overflow: "hidden", background: "radial-gradient(120% 80% at 50% 0%, #2E2464, var(--night))" }}>
+      <div style={{ position: "relative", margin: "0 -24px", height: 300, overflow: "hidden", background: "radial-gradient(120% 80% at 50% 0%, var(--night-2), var(--night))" }}>
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 60, opacity: .7 }}><KundliChart lagnaSign={1} planets={ART} tone="night" size={190} /></div>
         <StockPhoto name={w.photo} eager sizes="(max-width: 480px) 100vw, 480px" />
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(20,16,40,.15) 30%, rgba(20,16,40,.88))" }} />
@@ -140,7 +140,7 @@ function Why({ gender, credits, onGo, onBack }: { gender: Gender; credits: numbe
           </li>
         ))}
       </ul>
-      <div className="stack" style={{ gap: 10, padding: 16, borderRadius: 12, background: "linear-gradient(150deg, #241C46, #3A2A6B)", color: "#fff" }}>
+      <div className="stack" style={{ gap: 10, padding: 16, borderRadius: 12, background: "var(--night-2)", color: "#fff" }}>
         <span style={{ font: "800 11px var(--sans)", letterSpacing: ".14em", color: "#FFB48F" }}>YOUR DATING SIDEKICKS</span>
         <div className="row" style={{ gap: 12, alignItems: "flex-start" }}>
           <span aria-hidden="true" style={{ fontSize: 26 }}>👵</span>

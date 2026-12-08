@@ -21,7 +21,7 @@ export default function Waitlist() {
 
   return (
     <Screen style={{ gap: 18 }}>
-      <BackButton href="/preferences" />
+      <BackButton href="/discover" />
       <div className="wordmark">Likha<span>.</span></div>
       <div className="stack">
         <h1 className="h1 big">{q?.city ?? "Your city"}, your stars are aligning</h1>
@@ -44,7 +44,7 @@ export default function Waitlist() {
           <strong>Invite friends, open {q?.city} sooner</strong>
           <span className="small">Every friend who joins brings the unlock closer, and you both get 20 credits when they verify.</span>
           <div className="row">
-            <span style={{ flex: 1, minWidth: 0, height: 44, borderRadius: 12, background: "#F7F5FC", display: "flex", alignItems: "center", padding: "0 12px",
+            <span style={{ flex: 1, minWidth: 0, height: 44, borderRadius: 12, background: "var(--ivory)", display: "flex", alignItems: "center", padding: "0 12px",
               fontSize: 13, fontWeight: 600, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{link.replace("https://", "")}</span>
             <button type="button" className="chip" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
           </div>
@@ -54,6 +54,7 @@ export default function Waitlist() {
       <div className="small" style={{ textAlign: "center" }}>Live now: <strong>{q?.live_cities.join(", ") || "Jaipur"}</strong> · Next: {q?.next_cities.join(", ") || "soon"}</div>
       <div className="grow" />
       <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>
+      <a className="btn ghost" href="/home">Explore Likha meanwhile</a>
       <div className="small" style={{ textAlign: "center" }}>We&apos;ll tell you the moment {q?.city ?? "your city"} unlocks.</div>
     </Screen>
   );

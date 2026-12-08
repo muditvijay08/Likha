@@ -60,8 +60,8 @@ function EventRow({ e, status }: { e: EventCard; status?: boolean }) {
       <strong style={{ fontSize: 17 }}>{e.title}</strong>
       <span className="small">{whenLine(e)}</span>
       <span className="small">{e.venue_name}, {e.venue_area} · {e.price_inr ? `₹${e.price_inr}` : "Free"}{e.singles_only ? " · Singles" : ""}</span>
-      {e.status === "approved" && <span style={{ fontSize: 13 }}><strong style={{ color: "var(--action)" }}>{e.going}</strong> going
-        {e.strong_going > 0 && <> · <strong style={{ color: "var(--action)" }}>{e.strong_going}</strong> strong Guna {e.strong_going === 1 ? "match" : "matches"}</>}</span>}
+      {e.status === "approved" && <span style={{ fontSize: 13 }}><strong style={{ color: "var(--g-ink)" }}>{e.going}</strong> going
+        {e.strong_going > 0 && <> · <strong style={{ color: "var(--g-ink)" }}>{e.strong_going}</strong> strong Guna {e.strong_going === 1 ? "match" : "matches"}</>}</span>}
     </Link>
   );
 }

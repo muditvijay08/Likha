@@ -11,7 +11,7 @@ type Item = { key: string; text: React.ReactNode; href?: string };
 function items(l: Live): Item[] {
   const city = l.city ?? "your city", out: Item[] = [];
   const p = l.pulse;
-  if (p) out.push({ key: "pulse", text: <><strong>Live in {p.city}:</strong> {p.matches_last_hour === 1 ? "two people just matched" : `${p.matches_last_hour} new matches`}{p.top_score ? ` at ${p.top_score}%` : ""} · {p.minutes_ago < 1 ? "just now" : `${p.minutes_ago} min ago`}</> });
+  if (p) out.push({ key: "pulse", text: <><strong>Live in {p.city}:</strong> {p.matches_last_hour === 1 ? "two people just matched" : `${p.matches_last_hour} new matches`}{p.top_score ? ` · top Jodi Score ${p.top_score}/100` : ""} · {p.minutes_ago < 1 ? "just now" : `${p.minutes_ago} min ago`}</> });
   if (l.online_now) out.push({ key: "online", text: <><strong>{l.online_now} people</strong> online in {city} right now</>, href: "/discover" });
   if (l.joined_today) out.push({ key: "joined", text: <><strong>{l.joined_today} new people</strong> joined {city} today</>, href: "/discover" });
   if (l.new_high_match) out.push({ key: "high", text: <>Someone with a <strong>Jodi Score of 85+</strong> joined {city} this week</>, href: "/discover" });
@@ -44,7 +44,7 @@ export function LiveStrip() {
   const it = list[i % list.length];
   const body = <span key={it.key} className="live-in" style={{ flex: 1 }}>{it.text}</span>;
   return (
-    <div role="status" aria-live="polite" className="row" style={{ gap: 10, padding: "10px 12px", borderRadius: 14, background: "#fff", border: "1px solid var(--line)", boxShadow: "0 6px 18px rgba(30,24,56,0.08)", fontSize: 13 }}>
+    <div role="status" aria-live="polite" className="row" style={{ gap: 10, padding: "10px 12px", borderRadius: 14, background: "#fff", border: "1px solid var(--line)", boxShadow: "0 6px 18px rgba(17,17,17,0.08)", fontSize: 13 }}>
       <Dot />
       {it.href ? <Link href={it.href} style={{ flex: 1, color: "var(--ink)", textDecoration: "none" }}>{body}</Link> : body}
       <Info cls="tip-r" text={TRUE_NOTE} />

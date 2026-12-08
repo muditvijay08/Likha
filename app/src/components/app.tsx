@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, type HomeData, type Prices } from "@/lib/api";
+import { api, type CityQueue, type HomeData, type Prices } from "@/lib/api";
 
 // ---------------------------------------------------------------- app data (Home summary + prices, loaded once)
 interface AppData { home: HomeData | null; prices: Prices; reload(): Promise<void>; toast(msg: string): void   /** Feature switches from Admin. A key that is missing counts as on. */
@@ -17,9 +17,13 @@ export const FEATURE_OF: Record<string, string> = {
   "/travel": "travel_mode", "/check": "check_anyone", "/matches": "golden_hours", "/why-not": "why_not",
   "/events": "events",
 };
+/** Screens that need people nearby. In a city that isn't open yet they show "Opening soon" instead. */
+const NEEDS_LOCAL_POOL = ["/discover", "/filters", "/boost", "/travel", "/events"];
+
 export function FeatureGate({ path, children }: { path: string; children: ReactNode }) {
-  const { features } = useApp();
+  const { features, home } = useApp();
   const top = "/" + (path.split("/")[1] ?? "");
+  if (home?.city && home.city.status !== "live" && NEEDS_LOCAL_POOL.includes(top)) return <OpeningSoon city={home.city.name} />;
   if (top === "/matches" || featureOn(features, top)) return <>{children}</>;
   return (
     <div className="app-body" style={{ textAlign: "center", justifyContent: "center", gap: 10 }} role="status">
@@ -29,6 +33,31 @@ export function FeatureGate({ path, children }: { path: string; children: ReactN
     </div>
   );
 }
+/** Pre-launch: everything that works without people nearby stays open; Discover waits for the city. */
+function OpeningSoon({ city }: { city: string }) {
+  const [q, setQ] = useState<CityQueue | null>(null);
+  useEffect(() => { api().cityQueue().then(setQ).catch(() => {}); }, []);
+  const pct = q ? Math.min(100, Math.round((q.members / q.threshold) * 100)) : 0;
+  const row = { gap: 12, padding: "14px 16px", borderRadius: 12, border: "1px solid var(--line)", background: "#fff", color: "var(--ink)", textDecoration: "none" } as const;
+  return (
+    <div className="app-body pad" style={{ gap: 14 }} role="status">
+      <h1 className="h1" style={{ margin: 0 }}>{city} opens soon</h1>
+      <p className="sub" style={{ margin: 0 }}>Discover needs people near you, so we open a city once {q?.threshold.toLocaleString("en-IN") ?? "enough"} members join. Your profile is ready for that day.</p>
+      {q && (
+        <section aria-label="How close your city is" className="stack" style={{ gap: 8, padding: 16, borderRadius: 12, background: "var(--ink)", color: "#fff" }}>
+          <div style={{ height: 8, borderRadius: 999, background: "#3A3632" }}><div style={{ width: `${pct}%`, height: 8, borderRadius: 999, background: "var(--action)" }} /></div>
+          <div className="row small" style={{ justifyContent: "space-between", color: "#D8D2CB" }}><span>{q.members.toLocaleString("en-IN")} joined</span><span>{q.threshold.toLocaleString("en-IN")} opens {city}</span></div>
+        </section>
+      )}
+      <strong style={{ fontSize: 15, marginTop: 4 }}>Works today</strong>
+      <Link href="/my-kundli" className="row" style={row}><span className="stack" style={{ gap: 2, flex: 1 }}><strong>Your kundli</strong><span className="small">Chart, dasha and your Daily Kick</span></span><span aria-hidden="true">→</span></Link>
+      <Link href="/check" className="row" style={row}><span className="stack" style={{ gap: 2, flex: 1 }}><strong>Check With Anyone</strong><span className="small">See your Gunas with someone you already know</span></span><span aria-hidden="true">→</span></Link>
+      <Link href="/home" className="row" style={row}><span className="stack" style={{ gap: 2, flex: 1 }}><strong>Saathi</strong><span className="small">Your virtual companion, not a real person</span></span><span aria-hidden="true">→</span></Link>
+      <Link href="/waitlist" className="btn" style={{ marginTop: 6 }}>Invite friends, open {city} sooner</Link>
+    </div>
+  );
+}
+
 export const featureOn = (f: Record<string, boolean>, href: string) => FEATURE_OF[href] ? f[FEATURE_OF[href]] !== false : true;
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -131,7 +160,8 @@ export function Info({ text, cls = "" }: { text: string; cls?: string }) {
   return <span className={`info tip ${cls}`} tabIndex={0} role="note" aria-label={text} data-tip={text}>i</span>;
 }
 
-const PALETTE = [["#FFEDDE", "#FF5A1F"], ["#FFF8EF", "#C2410C"], ["#FFEDDE", "#B5590A"], ["#E4F4EE", "#2F7D63"], ["#DCEBFF", "#1F4FA8"]];
+// Initials stay readable (4.5:1 or better) and never code gender; no blue or purple (design system).
+const PALETTE = [["#FFEDDE", "#9A3412"], ["#FFF8EF", "#C2410C"], ["#FFEDDE", "#7C2D12"], ["#E4F4EE", "#1F5E49"], ["#F3EFE9", "#111111"]];
 export const tint = (name: string) => PALETTE[(name.charCodeAt(0) + (name.charCodeAt(1) || 0)) % PALETTE.length];
 
 export function Avatar({ name, photo, size = 56, ring, style }: { name: string; photo?: string | null; size?: number; ring?: string; style?: React.CSSProperties }) {

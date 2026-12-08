@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/app";
-import { BackButton, ErrorNote, useAction } from "@/components/ui";
+import { BackButton, ErrorNote, useAction, useDialog } from "@/components/ui";
 import { api, type SaathiMemory, type SaathiState } from "@/lib/api";
 import { COMPANION_NAME } from "@/lib/companion";
 
@@ -16,6 +16,7 @@ export default function MemoryCentre() {
   const [draft, setDraft] = useState("");
   const [add, setAdd] = useState("");
   const [confirm, setConfirm] = useState<"memories" | "chat" | null>(null);
+  const confirmRef = useDialog<HTMLDivElement>(!!confirm, () => setConfirm(null), false);
   const load = async () => { const x = await api().saathi(); setS(x); setList(await api().saathiMemories()); };
   useEffect(() => { load().catch(() => {}); }, []);
   if (!s) return <div className="app-body pad"><div className="skel" style={{ height: 360 }} /></div>;
@@ -63,7 +64,7 @@ export default function MemoryCentre() {
       <section aria-label="Your data" className="stack" style={{ gap: 10 }}>
         <div className="sec-title"><strong>Your data</strong></div>
         {confirm ? (
-          <div className="consent-box" role="alertdialog" aria-label="Confirm">
+          <div ref={confirmRef} className="consent-box" role="alertdialog" aria-label="Confirm">
             <span style={{ flex: 1 }}>{confirm === "memories" ? `Delete all ${list.length} memories? This can't be undone.` : `Clear your whole chat with ${name}? The words are deleted for good.`}</span>
             <span className="row" style={{ gap: 8 }}>
               <button type="button" className="btn sm" disabled={busy} onClick={() => run(async () => {

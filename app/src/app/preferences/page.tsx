@@ -1,5 +1,5 @@
 "use client";
-// O11 Preferences (step 8). Then: live city -> kundli reveal, otherwise -> waitlist.
+// O11 Preferences (step 8). Then the kundli reveal, in every city; a city that isn't open yet shows its waitlist inside the app.
 import { useRouter } from "next/navigation";
 import { ErrorNote, Primary, Screen, StepHeader, useAction } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -25,7 +25,7 @@ export default function Preferences() {
     await api().savePrefs({ age_min: f.min, age_max: f.max, distance: f.distance, diets: f.diets });
     await api().setStep(9);
     await api().refresh();
-    router.push(live ? "/kundli" : "/waitlist");
+    router.push("/kundli");
   });
 
   return (
@@ -66,8 +66,8 @@ export default function Preferences() {
       <div className="small">Manglik status shows on profiles. It&apos;s never used as a filter.</div>
       <div className="grow" />
       <ErrorNote error={error} />
-      <Primary onClick={submit} busy={busy}>{live ? "Build my kundli" : "Continue"}</Primary>
-      {s && !live && <span className="small" style={{ textAlign: "center" }}>{city} isn&apos;t live yet. You&apos;ll join its waitlist.</span>}
+      <Primary onClick={submit} busy={busy}>Build my kundli</Primary>
+      {s && !live && <span className="small" style={{ textAlign: "center" }}>{city} isn&apos;t live yet. You&apos;ll join its waitlist, and everything except Discover works now.</span>}
     </Screen>
   );
 }

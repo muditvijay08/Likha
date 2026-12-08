@@ -115,6 +115,8 @@ export class SupabaseApi implements Api {
   async createProfile(firstName: string, gender: Gender, consents: string[]) {
     const id = await this.uid();
     const { error } = await this.sb.from("profiles").upsert({ id, first_name: firstName, gender, onboarding_step: 1 }, { onConflict: "id" });
+    if (error?.message.includes("under_age_hold")) throw new Error("Likha is for people 18 and older. This number can sign up once you're 18.");
+    if (error?.message.includes("can't be used on Likha")) throw new Error("This number can't be used on Likha.");
     fail(error, "Creating your profile");
     const { data: versions, error: e2 } = await this.sb.from("consent_versions").select("key,version").in("key", consents);
     fail(e2, "Consents");
@@ -153,13 +155,17 @@ export class SupabaseApi implements Api {
   }
 
   async saveBirth(b: Birth) {
-    const { error } = await this.sb.rpc("save_birth_details", {
+    const { data, error } = await this.sb.rpc("save_birth_details", {
       p_date: b.date, p_time: b.time, p_place: b.place.label, p_place_id: b.place.place_id ?? null,
       p_lat: b.place.lat, p_lng: b.place.lng, p_tz: b.tz, p_offset_min: b.offsetMinutes, p_approx: !!b.approx,
     });
     if (error?.message.includes("birth_details_locked")) return;          // already saved earlier: fine
     if (error?.message.includes("under_age")) throw new Error("Likha is for people 18 and older.");
     fail(error, "Saving birth details");
+    if (data === "under_age") {                  // part 46: the sign-up was erased on the server; end the session here too
+      await this.sb.auth.signOut().catch(() => {});
+      throw new Error("Likha is for people 18 and older. We've deleted what you entered.");
+    }
   }
 
   async photos(): Promise<Photo[]> {
