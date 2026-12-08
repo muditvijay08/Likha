@@ -7,6 +7,7 @@ import { BackButton, Primary, Screen } from "@/components/ui";
 import { Button, NightSky, Rise } from "@/components/kit";
 import { api, type MyChart } from "@/lib/api";
 import { useGuard } from "@/lib/guard";
+import { manglikLabel } from "@/lib/manglik";
 
 // One warm line per Lagna. Written by us, reviewed by the astrologer; never generated on the fly.
 const LAGNA_LINE: Record<string, string> = {
@@ -68,7 +69,7 @@ export default function Kundli() {
 
   const facts: [string, string, string][] = [
     ["Lagna", SIGN_HI[sm!.lagna], sm!.lagna], ["Moon sign", SIGN_HI[sm!.moon_sign], sm!.moon_sign],
-    ["Nakshatra", sm!.nakshatra, `pada ${sm!.pada}`], ["Mahadasha now", chart.dasha?.maha ?? "–", sm!.manglik ? "Manglik" : "Not Manglik"],
+    ["Nakshatra", sm!.nakshatra, `pada ${sm!.pada}`], ["Mahadasha now", chart.dasha?.maha ?? "–", manglikLabel(sm!.manglik, sm!.manglik_reason)],
   ];
   return (
     <NightSky className="min-h-dvh" seed={signIndex(sm!.lagna) + 3}>

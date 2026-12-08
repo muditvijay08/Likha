@@ -8,6 +8,7 @@ import { KundliChart, signIndex } from "@/components/KundliChart";
 import { price, useApp, useTried } from "@/components/app";
 import { api, type MyChart, type ReadingFull } from "@/lib/api";
 import { NAKSHATRAS, SIGNS } from "@/lib/moon";
+import { manglikText, manglikLabel } from "@/lib/manglik";
 
 const ORDER = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 
@@ -58,8 +59,9 @@ function Kundli() {
             <span><span style={{ color: "var(--muted)" }}>Lagna</span> <strong>{c.summary.lagna}</strong></span>
             <span><span style={{ color: "var(--muted)" }}>Moon</span> <strong>{c.summary.moon_sign}</strong></span>
             <span><span style={{ color: "var(--muted)" }}>Nakshatra</span> <strong>{c.summary.nakshatra} {c.summary.pada}</strong></span>
-            <span><span style={{ color: "var(--muted)" }}>Manglik</span> <strong>{c.summary.manglik ? "Yes" : "No"}</strong></span>
+            <span><span style={{ color: "var(--muted)" }}>Manglik</span> <strong>{manglikLabel(c.summary.manglik, c.summary.manglik_reason)}</strong></span>
           </div>
+          {manglikText(c.summary.manglik, c.summary.manglik_reason, c.time_approx).detail && <span className="small" style={{ textAlign: "center" }}>{manglikText(c.summary.manglik, c.summary.manglik_reason, c.time_approx).detail}</span>}
           {c.time_approx && <ExactTime onSaved={() => api().myChart().then(setC)} />}
           {c.sample_birth && <p className="sample-note" role="note">Sample chart (demo mode): worked out by the real engine for {c.sample_birth.date}, {c.sample_birth.time}, {c.sample_birth.place}.</p>}
           {c.summary.borderline && <span className="small">Your birth time is near a boundary: a few minutes could change one detail.</span>}

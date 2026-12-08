@@ -8,6 +8,7 @@ import { DIET_LABEL, GOAL_LABEL, Info, PhotoBlock, SampleTag, TIER_LABEL, price,
 import { api, type ProfileFull } from "@/lib/api";
 import { WhyThisMatch } from "@/components/match-intel";
 import { LABELS } from "@/lib/match-intel";
+import { manglikText, manglikLabel, MANGLIK_TIP } from "@/lib/manglik";
 
 const round = { position: "absolute", top: 16, width: 44, height: 44, borderRadius: 999, background: "rgba(255,255,255,0.92)", color: "var(--ink)",
   display: "flex", alignItems: "center", justifyContent: "center", border: 0 } as const;
@@ -105,9 +106,9 @@ export default function Profile() {
         ))}
         {p.moon_sign && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6, textAlign: "center" }}>
-            {[["Lagna", p.lagna], ["Moon", p.moon_sign], ["Nakshatra", p.nakshatra], ["Manglik", p.manglik ? "Yes" : "No"]].map(([k, v]) => (
+            {[["Lagna", p.lagna], ["Moon", p.moon_sign], ["Nakshatra", p.nakshatra], ["Manglik", p.manglik === null ? null : ({ Manglik: "Yes", "Manglik, cancelled": "Cancelled", "Not Manglik": "No" } as Record<string, string>)[manglikLabel(p.manglik, p.manglik_note)]]].map(([k, v]) => (
               <div key={k} style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 12, padding: "8px 4px", display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 10, color: "var(--muted)" }}>{k}{k === "Manglik" && <Info cls="tip-r" text="Manglik: a Mars placement some families check. We show it, never filter by it." />}</span>
+                <span style={{ fontSize: 10, color: "var(--muted)" }}>{k}{k === "Manglik" && <Info cls="tip-r" text={[manglikText(p.manglik, p.manglik_note, p.time_approx).detail, MANGLIK_TIP].filter(Boolean).join(" ")} />}</span>
                 <strong style={{ fontSize: 12 }}>{v ?? "–"}</strong>
               </div>
             ))}

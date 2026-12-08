@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Screen } from "@/components/ui";
 import { api, type FamilyPage } from "@/lib/api";
+import { manglikText, manglikLabel } from "@/lib/manglik";
 
 const KOOTAS: [string, string, number][] = [["varna", "Varna", 1], ["vashya", "Vashya", 2], ["tara", "Tara", 3], ["yoni", "Yoni", 4],
   ["graha_maitri", "Graha Maitri", 5], ["gana", "Gana", 6], ["bhakoot", "Bhakoot", 7], ["nadi", "Nadi", 8]];
@@ -47,8 +48,9 @@ export default function FamilyView() {
 
       <section aria-label="Kundli" className="stack" style={{ gap: 8, padding: 16, borderRadius: 12, background: "var(--saffron-faint)", border: "1px solid var(--line)" }}>
         <strong style={{ fontSize: 16 }}>Kundli</strong>
-        <span style={{ fontSize: 15 }}>Moon sign {p.moon_sign ?? "–"} · Nakshatra {p.nakshatra ?? "–"} · {p.manglik ? "Manglik" : "Not Manglik"}</span>
-        {p.time_approx && <span className="small">Worked out from an approximate birth time.</span>}
+        <span style={{ fontSize: 15 }}>Moon sign {p.moon_sign ?? "–"} · Nakshatra {p.nakshatra ?? "–"} · {manglikLabel(p.manglik, p.manglik_note)}</span>
+        {manglikText(p.manglik, p.manglik_note).detail && <span className="small">{manglikText(p.manglik, p.manglik_note).detail}</span>}
+        {p.time_approx && <span className="small">Worked out from an approximate birth time, so details like Manglik could change with the exact time.</span>}
       </section>
 
       {m && (

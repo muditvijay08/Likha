@@ -117,6 +117,8 @@ export interface Card {
   id: string; first_name: string; age: number | null; profession: string | null; goal: Goal | null; tier: Tier; city: string | null;
   verified: boolean; diet: string | null; gunas: number | null; jodi_score: number | null; summary: string | null;
   moon_sign: string | null; nakshatra: string | null; manglik: boolean | null;
+  /** part 45: null = not Manglik; "cancelled: ..." or where Mars sits. time_approx: birth time not exact. Older databases send neither. */
+  manglik_note?: string | null; time_approx?: boolean;
   photos: string[];                                   // signed URLs, approved photos only
   prompt: { label: string; answer: string } | null; interests: string[]; liked_me: boolean;
   /** what Match Intelligence compares: only answers the member shared on their profile */
@@ -527,7 +529,7 @@ export interface FamilyPage {
   kind: "me" | "match"; shared_by: string; expires_at: string;
   person: { first_name: string; age: number | null; city: string | null; profession: string | null; education: string | null; goal: Goal | null;
     marital_status: MaritalStatus | null; marriage_timeline: MarriageTimeline | null; hometown: string | null; diet: string | null; languages: string[];
-    height_cm: number | null; verified: boolean; moon_sign: string | null; nakshatra: string | null; manglik: boolean | null; time_approx: boolean;
+    height_cm: number | null; verified: boolean; moon_sign: string | null; nakshatra: string | null; manglik: boolean | null; manglik_note?: string | null; time_approx: boolean;
     prompts: { label: string; answer: string }[] };
   match: { gunas: number; jodi_score: number; kootas: Record<string, number>; doshas: ProfileFull["doshas"] } | null;
 }

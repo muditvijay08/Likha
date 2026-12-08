@@ -271,3 +271,14 @@ select pg_temp.check('the payment is kept for GST, without his name', $q$select 
 select pg_temp.check('reports against him are kept, pseudonymised, and the ban sticks to his number', $q$select pg_temp.n('select count(*) from private.erased_records where kind in (''report_against'',''ban'')') >= 2$q$);
 select pg_temp.check('his files are queued for removal', $q$select pg_temp.n('select count(*) from private.storage_purge where user_id = ''f5000000-0000-0000-0000-000000000003''') = 1$q$);
 select pg_temp.denied('he can''t sign straight back up with the same number', $q$insert into auth.users (id, phone) values ('f5000000-0000-0000-0000-0000000000c3', '+919857000003'); insert into public.profiles (id, first_name, gender) values ('f5000000-0000-0000-0000-0000000000c3', 'Omar', 'man')$q$);
+
+\echo ======================= Manglik in three states (part 45) =======================
+select pg_temp.act_as_server();
+insert into public.kundli_summary (user_id, lagna, moon_sign, nakshatra, pada, nakshatra_index, moon_sign_index, venus_sign_index, manglik, manglik_reason, engine_version) values
+  ('f5000000-0000-0000-0000-000000000001', 'Aries', 'Leo', 'Magha', 1, 9, 4, 3, false, 'Mars in house 7 from Lagna, cancelled: Jupiter with or aspecting Mars', 't'),
+  ('f5000000-0000-0000-0000-000000000002', 'Aries', 'Leo', 'Magha', 1, 9, 4, 3, true, 'Mars in house 8 from Lagna', 't')
+on conflict (user_id) do update set manglik = excluded.manglik, manglik_reason = excluded.manglik_reason;
+select pg_temp.check('a cancelled Manglik is told apart from not Manglik', $q$select private.manglik_note(false, 'Mars in house 7 from Lagna, cancelled: Jupiter with or aspecting Mars') = 'cancelled: Jupiter with or aspecting Mars'$q$);
+select pg_temp.check('not Manglik has no note', $q$select private.manglik_note(false, null) is null$q$);
+select pg_temp.check('Manglik carries where Mars sits', $q$select private.manglik_note(true, 'Mars in house 8 from Lagna') = 'Mars in house 8 from Lagna'$q$);
+select pg_temp.check('the card carries the cancellation and whether the birth time is approximate', $q$select (private.card('f5000000-0000-0000-0000-000000000001') ->> 'manglik_note') = 'cancelled: Jupiter with or aspecting Mars' and (private.card('f5000000-0000-0000-0000-000000000001') ? 'time_approx')$q$);
