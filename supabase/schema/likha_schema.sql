@@ -12864,4 +12864,7 @@ begin
   raise exception 'not sold here';
 end $$;
 
+alter table private.erased_records enable row level security;
+alter table private.storage_purge enable row level security;
+
 select private.lockdown();
