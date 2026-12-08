@@ -802,7 +802,7 @@ export class DemoApi implements Api {
     const db = this.load(); const out: Notice[] = []; let id = 1;
     const read = (n: number) => (db.reads ?? 0) >= n;
     for (const l of await this.likesMe()) out.push({ id: id++, type: "like", title: l.kind === "cosmic_like" ? "A Cosmic Like for you" : "Someone likes you",
-      body: `Someone with ${l.jodi_score}% liked you`, data: { link: "/likes" }, read: read(1), created_at: l.liked_at, group: "likes" });
+      body: `Someone likes you · Jodi Score ${l.jodi_score}`, data: { link: "/likes" }, read: read(1), created_at: l.liked_at, group: "likes" });
     for (const m of db.matches ?? []) out.push({ id: id++, type: "match", title: "It's a match!", body: `You and ${sampleProfile(m.other)?.first_name}. Ab baat karo!`,
       data: { link: `/match/${m.id}` }, read: read(1), created_at: new Date(m.at).toISOString(), group: "likes" });
     for (const r of db.readings ?? []) out.push({ id: id++, type: "reading_ready", title: "Your reading is ready", body: "Tap to read it.", data: { link: `/readings/${r.id}` },
@@ -991,7 +991,7 @@ export class DemoApi implements Api {
   async endCouple(matchId: string) { this.edit((d) => { if (d.couples?.[matchId]) d.couples[matchId].ended = true; }); }
   async story(matchId: string): Promise<Story> {
     const db = this.load(); const { m, o } = this.match(db, matchId);
-    const ev: StoryEvent[] = [{ id: "e-match", kind: "match", title: "You matched", body: `${o.jodi_score}% Jodi Score`, photo_path: null, at: new Date(m.at).toISOString(), mine: false }];
+    const ev: StoryEvent[] = [{ id: "e-match", kind: "match", title: "You matched", body: `Jodi Score ${o.jodi_score}/100`, photo_path: null, at: new Date(m.at).toISOString(), mine: false }];
     const first = (db.chats?.[matchId] ?? []).find((x) => x.kind === "text" && !x.held);
     if (first) ev.push({ id: "e-first", kind: "first_message", title: "First message", body: `"${(first.body ?? "").slice(0, 120)}"`, photo_path: null, at: first.created_at, mine: first.mine });
     const c = db.couples?.[matchId];

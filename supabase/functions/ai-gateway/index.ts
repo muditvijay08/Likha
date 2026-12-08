@@ -12,7 +12,7 @@ import type { ClaudeRequest } from "../_shared/anthropic.ts";
 import { callLLM } from "../_shared/llm.ts";
 import {
   allowedFrom, CAP_MESSAGES, cleanName, CRISIS_REPLY, estimateTokens, guruSystem, isCrisis, numberCheck, openerPrompt,
-  pairFacts, parseJson, personFacts, readableText, readingPrompt, saathiSystem, sevenText, styleCheck, NAKSHATRAS, SIGNS,
+  pairFacts, parseJson, personFacts, readableText, readingPrompt, saathiSystem, sevenText, styleCheck, NAKSHATRAS, SIGNS, stripCaste, minorSignal,
   lengthCheck,
   companionCheck,
   companionParse,
@@ -91,9 +91,12 @@ async function reading(readingId: string) {
     facts.suits = { nakshatras: (sf?.nakshatras ?? []).map((i) => NAKSHATRAS[i]), moon_signs: (sf?.moon_signs ?? []).map((i) => SIGNS[i]) };
   }
   if (kind === "why_not") {
-    facts.together_for = subject.duration ?? null;
+    // free text from the member: only a plain length of time ("8 months", "2 saal") is passed on, never as a fact to quote freely
+    const dur = String(subject.duration ?? "").trim().slice(0, 30);
+    facts.together_for = /^(?:about |around |lagbhag )?\d{1,2}\s*(?:months?|years?|weeks?|mahine|saal|hafte)$/i.test(dur) ? dur : null;
     if (subject.time_known === false) facts.note = "Their birth time is not known; their Moon nakshatra may be off by one. Say so gently.";
   }
+  facts = stripCaste(facts);                                       // varna names never reach the writer
   const allowed = allowedFrom(facts);
   const rules = await rpc<{ max_words: number; max_regenerations: number }>("svc_ai_rules", {}).catch(() => ({ max_words: 350, max_regenerations: 1 }));
   const check = (text: string) => {
@@ -188,6 +191,7 @@ async function saathi(userId: string, client: any, character: "chandni" | "dhruv
   if (isCrisis(msg)) {
     await rpc("svc_saathi_save", { p_user: userId, p_char: character, p_role: "user", p_body: msg, p_crisis: true });
     await rpc("svc_saathi_save", { p_user: userId, p_char: character, p_role: "assistant", p_body: CRISIS_REPLY, p_crisis: true });
+    await rpc("svc_saathi_flag", { p_user: userId, p_kind: "crisis" }).catch((e) => console.error("crisis flag", (e as Error).message));   // the team hears at once
     const still = (await client.rpc("saathi_messages_left")).data ?? 0;
     return json({ reply: CRISIS_REPLY, crisis: true, left: still });
   }
@@ -203,20 +207,27 @@ async function saathi(userId: string, client: any, character: "chandni" | "dhruv
     nakshatra: ctx.summary.nakshatra, dasha_now: ctx.summary.current_dasha } : { first_name: cleanName(ctx.first_name) };
   const history = (ctx.history as any[]).map((h) => ({ role: h.role, content: h.role === "user" ? `<user_text>${h.body}</user_text>` : h.body }));
   // after a crisis in the last 24 hours: no romance, no games, just a steady companion
-  const calm = !!ctx.recent_crisis;
+  // a member who may be under 18: strictly platonic from now on, and the team checks the age
+  const minor = minorSignal(msg) || !!ctx.minor_flag;
+  if (minorSignal(msg) && !ctx.minor_flag) rpc("svc_saathi_flag", { p_user: userId, p_kind: "minor" }).catch(() => {});
+  const calm = !!ctx.recent_crisis || minor;
   const opts: CompanionOpts = { mode: calm ? "companion" : ctx.mode, romance: calm ? "off" : ctx.romance, tone: ctx.tone, language: ctx.language,
     memoryOn: !!ctx.memory_on, memories: ctx.memories ?? [] };
   try {
+    // astrology in a companion reply is number-checked like any reading (scores and signs only from the facts; times and prices are fine)
+    const allowed = allowedFrom(facts);
+    const saathiCheck = (reply: string) => { const a = companionCheck(reply), b = numberCheck(reply, allowed, { otherNumbers: false });
+      return { ok: a.ok && b.ok, problems: [...a.problems, ...b.problems] }; };
     const { text } = await run(userId, "saathi", { system: saathiSystem(character, facts, ctx.styles ?? [], opts), messages: history, cacheSystem: true },
-      { check: (t) => companionCheck(companionParse(t, opts.memoryOn!).reply), timeoutMs: 15_000 });
+      { check: (t) => saathiCheck(companionParse(t, opts.memoryOn!).reply), timeoutMs: 15_000 });
     await saved;
     const parsed = companionParse(text, opts.memoryOn!);
     parsed.reply = companionTidy(parsed.reply);
-    const s = companionCheck(parsed.reply);
+    const s = saathiCheck(parsed.reply);
     const reply = s.ok ? parsed.reply : "Hmm, let me put that better. Tell me a bit more about what's on your mind?";
     await rpc("svc_saathi_save", { p_user: userId, p_char: character, p_role: "assistant", p_body: reply, p_flagged: !s.ok });
     // a memory is only a suggestion: the member approves it in the chat before anything is stored
-    return json({ reply, left: left - 1, remember: s.ok ? parsed.remember : null });
+    return json({ reply, left: left - 1, remember: s.ok && !minor ? parsed.remember : null });
   } catch (e) {
     await saved.catch(() => {});
     const reason = (e as any).capped as string | undefined;
@@ -238,12 +249,13 @@ async function guru(userId: string, client: any, matchId: string) {
   const { data: c } = await admin.from("compatibility").select("*").eq("user_a", a).eq("user_b", b).maybeSingle();
   const { data: ks } = await admin.from("kundli_summary").select("*").in("user_id", [a, b]);
   const { data: names } = await admin.from("profiles").select("id,first_name").in("id", [a, b]);
-  const facts = {
+  const facts = stripCaste({
     people: (names ?? []).map((n: any) => ({ name: cleanName(n.first_name), ...(ks ?? []).find((k: any) => k.user_id === n.id), user_id: undefined })),
     pair: pairFacts(c),
-  };
+  });
   const allowed = allowedFrom(facts);
-  const check = (t: string) => { const x = numberCheck(t, allowed), y = styleCheck(t); return { ok: x.ok && y.ok, problems: [...x.problems, ...y.problems] }; };
+  // both members read the answer: it must also never ask for photos, numbers or money, never be sexual or claim feelings
+  const check = (t: string) => { const x = numberCheck(t, allowed), y = companionCheck(t); return { ok: x.ok && y.ok, problems: [...x.problems, ...y.problems] }; };
   const ask = String(q.body).slice(0, 600);
   try {
     let { text, verdict } = await run(q.author_id, "guru", { system: guruSystem(facts), messages: [{ role: "user", content: `<user_text>${ask}</user_text>` }] }, { check });

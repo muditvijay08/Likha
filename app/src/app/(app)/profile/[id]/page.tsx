@@ -82,8 +82,8 @@ export default function Profile() {
           </div>
           {p.jodi_score != null && (
             <Link href={`/report/${p.id}`} style={{ background: "var(--saffron)", borderRadius: 14, padding: "8px 12px", textAlign: "center", display: "flex", flexDirection: "column", color: "var(--ink)", textDecoration: "none" }}>
-              <span className="serif" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1 }}>{p.jodi_score}%</span>
-              <span style={{ fontSize: 11, fontWeight: 700 }}>{p.gunas}/36 Gunas<Info cls="tip-r" text="Guna Milan: the traditional 36-point kundli match. 18 or more is seen as good." /></span>
+              <span className="serif" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1 }}>{p.jodi_score}<small style={{ fontSize: 12 }}>/100</small></span>
+              <span style={{ fontSize: 11, fontWeight: 700 }}>Jodi Score · {p.gunas}/36 Gunas<Info cls="tip-r" text="Guna Milan: the traditional 36-point kundli match. 18 or more is seen as good." /></span>
             </Link>
           )}
         </div>

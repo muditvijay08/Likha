@@ -215,7 +215,7 @@ export default function Saathi() {
           </div>
         )}
         <div style={{ padding: "0 16px 10px", background: "#fff", fontSize: 11, lineHeight: 1.4, color: "var(--muted)", textAlign: "center" }}>
-          {name} is virtual, not a real person, and will always say so. {s.free_per_day} free messages a day · {s.left} left</div>
+          {name} is a virtual companion, not a real person, and will say so whenever you ask. {s.free_per_day} free messages a day · {s.left} left</div>
       </div>
     </div>
   );

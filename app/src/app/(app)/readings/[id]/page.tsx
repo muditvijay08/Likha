@@ -65,7 +65,7 @@ export default function ReadingPage() {
           <section className="stack" style={{ gap: 8 }}>
             <strong style={{ fontSize: 14 }}>{r.content.sections.length + 1} · People in your feed who suit you better</strong>
             {better.map((c) => <Link key={c.id} href={`/profile/${c.id}`} className="rowlink"><Avatar name={c.first_name} photo={c.photos[0]} size={44} />
-              <span className="t"><strong>{c.first_name}{c.age ? `, ${c.age}` : ""}</strong><span>{c.jodi_score}% Jodi Score · {c.gunas} Gunas</span></span></Link>)}
+              <span className="t"><strong>{c.first_name}{c.age ? `, ${c.age}` : ""}</strong><span>Jodi Score {c.jodi_score}/100 · {c.gunas} Gunas</span></span></Link>)}
           </section>
         )}
         <span className="small">Guidance, not a verdict. Astrology shows tendencies, never fate.</span>

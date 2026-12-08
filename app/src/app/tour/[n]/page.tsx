@@ -24,7 +24,7 @@ export default function Tour() {
       <Bubble l={them} x={160} y={105} bg="#FFEDDE" fg="#FF5A1F" />
       <div style={{ position: "absolute", left: 85, top: 190, width: 120, padding: "10px 8px", borderRadius: 14, background: "var(--saffron)", textAlign: "center",
         boxShadow: "0 8px 20px rgba(181,89,10,.25)" }}>
-        <strong style={{ fontFamily: "var(--serif)", fontSize: 26, display: "block" }}>92%</strong>
+        <strong style={{ fontFamily: "var(--serif)", fontSize: 26, display: "block" }}>92<small style={{ fontSize: 13 }}>/100</small></strong>
         <span style={{ fontSize: 11, fontWeight: 700 }}>Jodi Score · 27 Gunas</span>
       </div>
     </div>
@@ -49,7 +49,7 @@ export default function Tour() {
       <div className="stack" style={{ gap: 2, alignItems: "center", padding: "16px 22px", borderRadius: 12, background: "#FF5A1F", color: "#fff",
         boxShadow: "0 12px 26px rgba(224,69,123,.3)" }}>
         <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".06em" }}>YOUR STARS SAY</span>
-        <strong style={{ fontFamily: "var(--serif)", fontSize: 34 }}>88%</strong>
+        <strong style={{ fontFamily: "var(--serif)", fontSize: 34 }}>88<small style={{ fontSize: 15 }}>/100</small></strong>
         <span style={{ fontSize: 12 }}>Shared only if you both agree</span>
       </div>
     </div>

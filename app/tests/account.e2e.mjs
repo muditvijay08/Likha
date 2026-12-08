@@ -130,7 +130,7 @@ ok(await seen(page.getByText("Unblocked")), "Unblock from Privacy");
 
 // L3 inbox, L4 plans
 await page.goto(`${BASE}/inbox`);
-ok(await seen(page.getByText("Activity")) && await seen(page.getByText(/Someone with \d+% liked you/)), "Inbox: likes without names");
+ok(await seen(page.getByText("Activity")) && await seen(page.getByText(/Someone likes you · Jodi Score \d+/)), "Inbox: likes without names");
 await btn("Mark all read").click();
 await shot("10-inbox");
 await page.goto(`${BASE}/plans`);

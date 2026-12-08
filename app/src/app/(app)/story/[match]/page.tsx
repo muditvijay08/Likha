@@ -41,7 +41,7 @@ export default function StoryPage() {
       <div className="titlebar"><BackButton href={`/universe/${match}`} /><h1>Our Story</h1></div>
       <Pair me={home?.first_name ?? "You"} other={other || "…"} line={`Since ${fmt(s.matched_at)}`} />
       <div className="grid3" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-        {[[String(s.days), s.days === 1 ? "day" : "days"], [String(s.dates), s.dates === 1 ? "date" : "dates"], [`${s.jodi_score ?? "–"}%`, "Jodi Score"]].map(([n, l]) => (
+        {[[String(s.days), s.days === 1 ? "day" : "days"], [String(s.dates), s.dates === 1 ? "date" : "dates"], [`${s.jodi_score ?? "–"}/100`, "Jodi Score"]].map(([n, l]) => (
           <div key={l} className="stack" style={{ alignItems: "center", padding: "12px 6px", borderRadius: 16, background: "var(--rose-soft)" }}>
             <strong className="serif" style={{ fontSize: 22, color: "var(--rose-ink)" }}>{n}</strong><span className="small">{l}</span></div>))}
       </div>

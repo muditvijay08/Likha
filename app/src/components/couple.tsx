@@ -22,7 +22,7 @@ export function MatchPicker({ base, title, blurb }: { base: string; title: strin
           {rows.map((m) => (
             <Link key={m.match_id} href={`${base}/${m.match_id}`} className="rowlink">
               <Avatar name={m.first_name} photo={m.photo} size={44} />
-              <span className="t"><strong>{m.first_name}{m.couple ? " · Couple Mode" : ""}</strong><span>{m.jodi_score ?? "–"}% Jodi Score · {m.gunas ?? "–"} Gunas</span></span>
+              <span className="t"><strong>{m.first_name}{m.couple ? " · Couple Mode" : ""}</strong><span>Jodi Score {m.jodi_score ?? "–"}/100 · {m.gunas ?? "–"} Gunas</span></span>
               <Chevron />
             </Link>
           ))}

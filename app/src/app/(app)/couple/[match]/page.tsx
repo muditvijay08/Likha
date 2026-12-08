@@ -23,7 +23,7 @@ export default function Couple() {
   return (
     <div className="app-body pad" style={{ gap: 14 }}>
       <div className="titlebar"><BackButton href={`/universe/${match}`} /><h1>Couple Mode</h1></div>
-      <Pair me={c.me_name} other={c.other_name} line={on ? `Together on Likha since ${day(c.started_at!)}` : `Matched ${day(c.matched_at)} · ${c.jodi_score ?? "–"}% Jodi Score`} />
+      <Pair me={c.me_name} other={c.other_name} line={on ? `Together on Likha since ${day(c.started_at!)}` : `Matched ${day(c.matched_at)} · Jodi Score ${c.jodi_score ?? "–"}/100`} />
       {on ? <>
         <div className="card stack" style={{ gap: 6, borderRadius: 12, background: "var(--green-soft)" }}>
           <strong>Couple Mode is on</strong><span className="sub">You&apos;ve both left Discover and new likes are paused. Your chat, readings and Our Story stay.</span></div>
@@ -35,7 +35,7 @@ export default function Couple() {
               <Link className="btn" href="/checkout?type=subscription&key=couple_mode">Get Plus for {rupees(c.plus_price_paise)}</Link></>}
         </section>
         <Link className="rowlink" href={`/story/${match}`}><span className="t"><strong>Our Story</strong><span>Your timeline, and add your own moments</span></span></Link>
-        <Link className="rowlink" href="/checkout?type=subscription&key=next_12_months"><span className="t"><strong>Our Next 12 Months</strong><span>A love forecast for the year ahead · {rupees(c.year_price_paise)}</span></span></Link>
+        <Link className="rowlink" href="/checkout?type=subscription&key=next_12_months"><span className="t"><strong>Our Next 12 Months</strong><span>What your current periods suggest for love · {rupees(c.year_price_paise)}</span></span></Link>
         {ending ? <div className="card stack" style={{ gap: 8, borderRadius: 12 }}>
             <strong>End Couple Mode?</strong><span className="sub">Both of you go back into Discover. Your chat and Our Story stay.</span>
             <div className="grid2"><button type="button" className="btn ghost" onClick={() => setEnding(false)}>Keep it on</button>

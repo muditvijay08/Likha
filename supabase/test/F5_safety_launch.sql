@@ -212,3 +212,22 @@ select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
 select pg_temp.denied('a gift can''t be scheduled more than 6 months ahead', $q$select public.send_gift('Maa', '+919414000009', 'full_report', null, current_date + 200)$q$);
 select pg_temp.act_as_server();
 select pg_temp.denied('settings can''t set audit retention below 3 years', $q$update public.app_settings set value = '{"audit_years":0}' where key = 'retention'$q$);
+
+\echo ======================= Part 43: companion safety =======================
+select pg_temp.act_as_server();
+delete from private.safety_alerts;
+select public.svc_saathi_flag('f5000000-0000-0000-0000-000000000002', 'crisis');
+select public.svc_saathi_flag('f5000000-0000-0000-0000-000000000002', 'crisis');
+select pg_temp.check('a crisis message alerts the team once (not on every message)', $q$select pg_temp.n('select count(*) from private.safety_alerts where kind = ''crisis''') = 1$q$);
+insert into public.saathi_settings (user_id, romance) values ('f5000000-0000-0000-0000-000000000003', 'romantic') on conflict (user_id) do update set romance = 'romantic';
+select public.svc_saathi_flag('f5000000-0000-0000-0000-000000000003', 'minor');
+select pg_temp.check('a possible minor: romance is turned off and the team is asked to check the age', $q$select pg_temp.n('select count(*) from public.saathi_settings where user_id = ''f5000000-0000-0000-0000-000000000003'' and romance = ''off''') = 1 and pg_temp.n('select count(*) from private.safety_alerts where kind = ''minor_signal''') = 1$q$);
+select pg_temp.check('the gateway is told', $q$select (public.svc_saathi_context('f5000000-0000-0000-0000-000000000003', 'chandni') ->> 'minor_flag')::boolean$q$);
+update public.saathi_settings set romance = 'flirty' where user_id = 'f5000000-0000-0000-0000-000000000003';
+select pg_temp.check('romance can''t be turned back on while flagged', $q$select pg_temp.n('select count(*) from public.saathi_settings where user_id = ''f5000000-0000-0000-0000-000000000003'' and romance = ''off''') = 1$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000003');
+select pg_temp.step('the member tries to clear the flag', $q$update public.profiles set minor_flag_at = null where id = auth.uid()$q$);
+select pg_temp.act_as_server();
+select pg_temp.check('...the flag stays', $q$select pg_temp.n('select count(*) from public.profiles where id = ''f5000000-0000-0000-0000-000000000003'' and minor_flag_at is not null') = 1$q$);
+select pg_temp.act_as('f5000000-0000-0000-0000-0000000000a1', 'aal2');
+select pg_temp.step('the team checks the age and clears it', $q$select public.admin_clear_minor_flag('f5000000-0000-0000-0000-000000000003', 'Saw ID on a video call: 28')$q$);
