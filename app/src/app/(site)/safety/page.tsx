@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PhotoBand } from "@/components/site/photo-band";
 import { Crumbs, Cta, Icon } from "@/components/site/chrome";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function Safety() {
         <h1 style={{ marginTop: 10 }}>Feel safe from the first hello to the first date.</h1>
         <p className="lead" style={{ marginTop: 14 }}>Safety is built into Likha, not added later. Here&apos;s what protects you.</p>
       </div></section>
+      <PhotoBand photos={["lake"]} />
       <section className="tight"><div className="wrap"><div className="grid3">
         {ITEMS.map(([t, d, icon]) => <div key={t} className="feature"><span className="icon v">{icon}</span><h3>{t}</h3><p>{d}</p></div>)}
       </div></div></section>

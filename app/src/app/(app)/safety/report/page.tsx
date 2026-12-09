@@ -64,7 +64,7 @@ function Report() {
         <input id="r-block" type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} style={{ width: 22, height: 22, accentColor: "var(--link)" }} /></label>
       <ErrorNote error={error} />
       <Primary onClick={send} busy={busy} disabled={!reason}>Send report</Primary>
-      <span className="small" style={{ textAlign: "center" }}>Your last 50 messages with {name} go to our safety team. Under-18 and in-person safety reports are reviewed first.</span>
+      <span className="small" style={{ textAlign: "center" }}>Your last 50 messages with {name} go to our safety team. Under-18 and in-person safety reports are reviewed first. <a href="/guidelines" target="_blank" rel="noopener">Community guidelines</a></span>
     </div>
   );
 }

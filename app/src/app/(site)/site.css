@@ -304,3 +304,14 @@
 .resume-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .resume-x { background: none; border: 0; padding: 6px; color: #6B6390; font: 600 13px var(--sans); cursor: pointer; }
 .resume-x:hover { color: var(--ink); }
+
+/* Photo band (components/site/photo-band.tsx) and price tables (/pricing) */
+.photo-band-wrap { padding-top: 0; }
+.photo-band { display: grid; gap: 12px; }
+.photo-band figure { margin: 0; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--ivory, #FFF8EF); }
+@media (min-width: 760px) { .photo-band.n2 { grid-template-columns: 1fr 1fr; } .photo-band.n2 figure { aspect-ratio: 4 / 5; } }
+.photo-band-wrap .credit { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.price-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 16px; }
+.price-table th, .price-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line, #E7E2F3); vertical-align: top; }
+.price-table th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.price-table td:last-child, .price-table th:last-child { text-align: right; white-space: nowrap; }

@@ -1,6 +1,7 @@
 // About Likha: the plain facts, for people and for search engines and AI assistants (same source as /llms.txt).
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PhotoBand } from "@/components/site/photo-band";
 import { Crumbs, Cta, JsonLd } from "@/components/site/chrome";
 import { COMPANY, FEATURES, ONE_LINER, PRICING, PRINCIPLES, SUMMARY, appLd, cities, organizationLd } from "@/lib/about";
 import { SITE_URL } from "@/lib/site";
@@ -21,7 +22,9 @@ export default function About() {
         <h1>About Likha</h1>
         <p className="lead" style={{ margin: "12px 0 8px" }}>{ONE_LINER}</p>
         <p>{SUMMARY}</p>
-
+      </div></section>
+      <PhotoBand photos={["jaipur"]} credit="Jal Mahal, Jaipur, where Likha is built. Photo: Pexels." />
+      <section className="tight"><div className="wrap narrow">
         <h2>What you get</h2>
         <dl className="about-facts">
           {FEATURES.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}

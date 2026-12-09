@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PhotoBand } from "@/components/site/photo-band";
 import { Crumbs, Cta, Icon } from "@/components/site/chrome";
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default function HowItWorks() {
         <h1 style={{ marginTop: 10 }}>Kundli milao, dil milao.</h1>
         <p className="lead" style={{ marginTop: 14 }}>Likha is a dating app that starts with your birth chart. Here is everything that happens, from sign-up to first date.</p>
       </div></section>
+      <PhotoBand photos={["her", "him"]} credit="Photos: Pexels. Models, not Likha members." />
       <section className="tight"><div className="wrap narrow stack" style={{ gap: 16 }}>
         {STEPS.map(([t, d, icon], i) => (
           <div key={t} className="feature" style={{ flexDirection: "row", gap: 18, alignItems: "flex-start" }}>

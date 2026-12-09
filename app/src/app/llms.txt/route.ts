@@ -32,6 +32,11 @@ ${PRINCIPLES.map((p) => `- ${p}`).join("\n")}
 - [About Likha](${u("/about")}): who we are and what the app does
 - [How it works](${u("/how-it-works")}): from kundli to first date
 - [Safety](${u("/safety")}): verification, privacy and date safety
+- [Pricing](${u("/pricing")}): what is free and what extras cost, live from the app
+- [Community guidelines](${u("/guidelines")}): rules for members and what happens when they are broken
+- [Journal](${u("/blog")}): guides to Guna Milan, Manglik dosha and first-date safety
+- [Contact](${u("/contact")}): support, Grievance Officer and company details
+- [Press](${u("/press")}): press kit and contact
 - [Questions](${u("/faq")}): price, privacy, caste, Manglik, deleting an account
 - [Check your crush](${u("/check-your-crush")}): free Moon-sign compatibility check
 ${GUIDES.map((g) => `- [${g.title}](${u(g.href)}): ${g.sub}`).join("\n")}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PhotoBand } from "@/components/site/photo-band";
 import { Crumbs, Cta, Faq } from "@/components/site/chrome";
 import { CityUnlocks, WaitlistForm } from "@/components/site/client";
 import { CITY_PAGES } from "@/lib/site";
@@ -34,6 +35,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
         </div>
         <div id="join"><WaitlistForm /></div>
       </div></section>
+      <PhotoBand photos={[c.slug === "jaipur" ? "jaipur" : "chai"]} credit={c.slug === "jaipur" ? "Jal Mahal, Jaipur. Photo: Pexels." : "Photo: Pexels. Models, not Likha members."} />
       <section className="tight"><div className="wrap narrow prose">
         <h2>First-date ideas in {c.name}</h2>
         <p>Somewhere public and easy to leave: {c.spots.join(", ")}. Plan the date in the app, pick a good evening from your Golden Hours, and share it with someone you trust.</p>
