@@ -39,6 +39,24 @@ ports=$(ss -tlnH 2>/dev/null | awk '{print $4}' | grep -vE '^(127\.|\[::1\]|loca
 ok "Listening to the internet on ports: $ports"
 for p in $ports; do case "$p" in 22|80|443) ;; *) warn "Port $p is open to all: check it should be (database, admin tools and Docker ports should not be)";; esac; done
 
+sec "Who is blocked (Supabase must reach this server: kundli engine, Cupid links)"
+if command -v iptables >/dev/null; then
+  rej=$(iptables -S 2>/dev/null | grep -cE -- '-j (REJECT|DROP)' || true); ok "iptables: $rej block rules (ufw's own included)"
+  iptables -S 2>/dev/null | grep -E -- '-s [0-9./]+ .*-j (REJECT|DROP)' | head -10 | sed 's/^/      blocked: /'
+  iptables -S 2>/dev/null | grep -qiE 'geoip|xt_geoip|country' && warn "A country (geo) block is in the firewall: Supabase's servers may be outside it"
+fi
+if command -v nft >/dev/null; then n=$(nft list ruleset 2>/dev/null | grep -cE '\b(drop|reject)\b' || true); ok "nftables: $n drop/reject rules"; fi
+if command -v fail2ban-client >/dev/null; then
+  for j in $(fail2ban-client status 2>/dev/null | sed -n 's/.*Jail list:\s*//p' | tr ',' ' '); do
+    b=$(fail2ban-client status "$j" 2>/dev/null | sed -n 's/.*Banned IP list:\s*//p'); [ -n "$b" ] && warn "fail2ban $j has banned: $b" || ok "fail2ban $j: nobody banned"
+  done
+fi
+command -v cscli >/dev/null && { d=$(cscli decisions list -o raw 2>/dev/null | tail -n +2 | wc -l); [ "$d" -gt 0 ] && warn "CrowdSec is blocking $d addresses (cscli decisions list)" || ok "CrowdSec: no blocks"; }
+for svc in csf firewalld; do systemctl is-active --quiet "$svc" 2>/dev/null && warn "$svc firewall is running as well as ufw: check it allows ports 80 and 443 from anywhere"; done
+hits=$(journalctl -k --since "24 hours ago" 2>/dev/null | grep -c "UFW BLOCK.*DPT=443" || true); [ "$hits" -gt 0 ] && warn "The firewall blocked $hits connections to port 443 in 24 h: sudo ufw allow 443/tcp" || ok "No blocked connections to port 443 in the kernel log"
+echo "      If all of this is ok but Supabase still can't connect, the block is in your hosting provider's panel"
+echo "      (network firewall, DDoS protection or 'India only' setting): allow ports 80 and 443 from anywhere."
+
 sec "Likha containers"
 if command -v docker >/dev/null; then
   docker ps -a --format '{{.Names}}|{{.Status}}' | while IFS='|' read -r n s; do
