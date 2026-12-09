@@ -37,12 +37,12 @@ sec "Firewall and open ports"
 if ufw status 2>/dev/null | grep -q "Status: active"; then ok "Firewall on: $(ufw status | awk '/ALLOW/ && !/v6/ {print $1}' | sort -u | tr '\n' ' ')"; else fail "Firewall (ufw) is off"; fi
 ports=$(ss -tlnH 2>/dev/null | awk '{print $4}' | grep -vE '^(127\.|\[::1\]|localhost)' | sed 's/.*://' | sort -un | tr '\n' ' ')
 ok "Listening to the internet on ports: $ports"
-for p in $ports; do case "$p" in 22|80|443) ;; *) warn "Port $p is open to all: check it should be (database, admin tools and Docker ports should not be)";; esac; done
+for p in $ports; do case "$p" in 22|80|443) ;; 21) warn "Port 21 (FTP) is open: FTP sends passwords unencrypted. Use SFTP (port 22) and turn FTP off if no site needs it";; *) warn "Port $p is open to all: check it should be (database, admin tools and Docker ports should not be)";; esac; done
 
 sec "Who is blocked (Supabase must reach this server: kundli engine, Cupid links)"
 if command -v iptables >/dev/null; then
   rej=$(iptables -S 2>/dev/null | grep -cE -- '-j (REJECT|DROP)' || true); ok "iptables: $rej block rules (ufw's own included)"
-  iptables -S 2>/dev/null | grep -E -- '-s [0-9./]+ .*-j (REJECT|DROP)' | head -10 | sed 's/^/      blocked: /'
+  iptables -S 2>/dev/null | grep -E -- '-j (REJECT|DROP)' | head -10 | sed 's/^/      rule: /'
   iptables -S 2>/dev/null | grep -qiE 'geoip|xt_geoip|country' && warn "A country (geo) block is in the firewall: Supabase's servers may be outside it"
 fi
 if command -v nft >/dev/null; then n=$(nft list ruleset 2>/dev/null | grep -cE '\b(drop|reject)\b' || true); ok "nftables: $n drop/reject rules"; fi
@@ -82,8 +82,11 @@ cd "$DIR" 2>/dev/null && {
 sec "Secrets file"
 if [ -f "$ENV_FILE" ]; then
   perm=$(stat -c '%a %U' "$ENV_FILE"); case "$perm" in 600*|400*) ok "Settings file readable by its owner only ($perm)";; *) warn "Settings file permissions are $perm: sudo chmod 600 $ENV_FILE";; esac
-  for k in SUPABASE_SERVICE_ROLE_KEY LIKHA_INTERNAL_SECRET; do v=$(get "$k"); [ -n "$v" ] && ok "$k is set (${#v} characters)" || warn "$k is empty"; done
-  s=$(get LIKHA_INTERNAL_SECRET); [ "${#s}" -ge 32 ] || warn "LIKHA_INTERNAL_SECRET is shorter than 32 characters: workers will refuse it"
+  . /etc/likha.conf 2>/dev/null
+  if [ "${LIKHA_SUPABASE:-cloud}" = self ]; then     # only a self-hosted database needs these on this server
+    for k in SUPABASE_SERVICE_ROLE_KEY LIKHA_INTERNAL_SECRET; do v=$(get "$k"); [ -n "$v" ] && ok "$k is set (${#v} characters)" || warn "$k is empty"; done
+    s=$(get LIKHA_INTERNAL_SECRET); [ "${#s}" -ge 32 ] || warn "LIKHA_INTERNAL_SECRET is shorter than 32 characters: workers will refuse it"
+  else ok "Database on Supabase cloud: no server keys needed in this file"; fi
   git -C "$DIR" ls-files --error-unmatch deploy/vps/.env >/dev/null 2>&1 && fail "The settings file is in git: it must not be" || ok "Settings file is not in git"
 else fail "No settings file at $ENV_FILE"; fi
 

@@ -1,11 +1,20 @@
 // Builds kundlis: claims queued jobs, calls the Python kundli service, saves results (and every Jodi Score).
 // Cron every minute (internal secret). Also safe to call right after a member saves birth details.
+// {"action":"warm"}: only pings the engine's /health (cron kundli-warm). The database can't reach servers that have no
+// IPv6 address (its outbound traffic is IPv6), so the ping goes from here.
 import { key, loadKeys, mustKey } from "../_shared/keys.ts";
 import { isInternal, json, rpc } from "../_shared/db.ts";
 
 Deno.serve(async (req) => {
   await loadKeys();
   if (!isInternal(req)) return json({ error: "internal only" }, 401);
+  const body = await req.json().catch(() => ({}));
+  if (body?.action === "warm") {
+    const url = key("KUNDLI_URL");
+    if (!url?.startsWith("https://")) return json({ warm: "no KUNDLI_URL" });
+    const r = await fetch(`${url.replace(/\/+$/, "")}/health`, { signal: AbortSignal.timeout(30_000) }).catch((e) => e as Error);
+    return json({ warm: r instanceof Error ? r.message : r.status });
+  }
   const jobs = await rpc<any[]>("svc_kundli_claim", { p_limit: 20 });
   let done = 0, failed = 0;
   await Promise.all(jobs.map(async (j) => {

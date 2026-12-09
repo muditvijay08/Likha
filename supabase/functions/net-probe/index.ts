@@ -8,7 +8,8 @@ async function probe(url: string) {
   const t = Date.now();
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(12_000), redirect: "manual" });
-    return { url, status: r.status, ms: Date.now() - t };
+    const body = url.includes("ipify") ? (await r.text()).slice(0, 60) : undefined;   // the address Supabase calls out from
+    return { url, status: r.status, ms: Date.now() - t, ...(body ? { body } : {}) };
   } catch (e) {
     return { url, error: (e as Error).name + ": " + (e as Error).message.slice(0, 120), ms: Date.now() - t };
   }
@@ -20,6 +21,8 @@ Deno.serve(async (req) => {
   const kundli = (key("KUNDLI_URL") ?? "").replace(/\/+$/, "");
   const site = Deno.env.get("LIKHA_SITE") ?? "https://likha.in";
   const admin = Deno.env.get("LIKHA_ADMIN_SITE") ?? "https://admin.likha.in";
-  const urls = [`${site}/open`, `${admin}/login`, ...(kundli.startsWith("https://") ? [`${kundli}/health`] : []), "https://example.com/"];
+  const urls = [`${site}/open`, `${admin}/login`, ...(kundli.startsWith("https://") ? [`${kundli}/health`] : []), "https://example.com/",
+    // reference hosts: IPv4-only (ipify), and the providers our workers call
+    "https://api.ipify.org/", "https://api64.ipify.org/", "https://control.msg91.com/", "https://api.razorpay.com/"];
   return json({ results: await Promise.all(urls.map(probe)) });
 });

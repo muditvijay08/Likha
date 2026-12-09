@@ -2,6 +2,8 @@
 -- 1. Row-level policies that call auth.uid() directly re-run it for every row. Wrapped as (select auth.uid()),
 --    Postgres runs it once per query. Same rule, much faster on big tables (messages, likes, credit_ledger).
 -- 2. Every foreign key gets an index on its columns, so deletes (account erasure) and joins don't scan whole tables.
+-- 3. The kundli warm-up ping goes through the kundli-worker function: the database's outbound traffic is IPv6 only,
+--    so it timed out every 10 minutes against an engine server with no IPv6 address.
 
 do $$
 declare r record; v_using text; v_check text; v_sql text;
@@ -42,5 +44,13 @@ begin
     execute format('create index if not exists %I on %I.%I (%s)', v_name, r.nspname, r.relname, r.cols);
   end loop;
 end $$;
+
+create or replace function private.kundli_keep_warm() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from private.api_key_values where key = 'KUNDLI_URL') then return; end if;
+  perform private.call_function('kundli-worker', '{"action":"warm"}');
+end $$;
+revoke all on function private.kundli_keep_warm() from public, anon, authenticated;
 
 select private.lockdown();
