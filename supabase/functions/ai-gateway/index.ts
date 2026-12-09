@@ -14,7 +14,7 @@ import {
   allowedFrom, CAP_MESSAGES, cleanName, CRISIS_REPLY, estimateTokens, guruSystem, isCrisis, numberCheck, openerPrompt,
   pairFacts, parseJson, personFacts, readableText, readingPrompt, saathiSystem, sevenText, styleCheck, NAKSHATRAS, SIGNS, stripCaste, minorSignal,
   lengthCheck,
-  companionCheck,
+  companionCheck, fence, abuseSignal, ABUSE_NOTE, ABUSE_LINE,
   companionParse,
   companionTidy,
   type CompanionOpts,
@@ -205,7 +205,8 @@ async function saathi(userId: string, client: any, character: "chandni" | "dhruv
   ctx.history = [...(ctx.history ?? []), { role: "user", body: msg }];
   const facts = ctx.summary ? { first_name: cleanName(ctx.first_name), lagna: ctx.summary.lagna, moon_sign: ctx.summary.moon_sign,
     nakshatra: ctx.summary.nakshatra, dasha_now: ctx.summary.current_dasha } : { first_name: cleanName(ctx.first_name) };
-  const history = (ctx.history as any[]).map((h) => ({ role: h.role, content: h.role === "user" ? `<user_text>${h.body}</user_text>` : h.body }));
+  const history = (ctx.history as any[]).map((h) => ({ role: h.role, content: h.role === "user" ? `<user_text>${fence(h.body)}</user_text>` : h.body }));
+  const unsafe = abuseSignal(msg);
   // after a crisis in the last 24 hours: no romance, no games, just a steady companion
   // a member who may be under 18: strictly platonic from now on, and the team checks the age
   const minor = minorSignal(msg) || !!ctx.minor_flag;
@@ -218,13 +219,14 @@ async function saathi(userId: string, client: any, character: "chandni" | "dhruv
     const allowed = allowedFrom(facts);
     const saathiCheck = (reply: string) => { const a = companionCheck(reply), b = numberCheck(reply, allowed, { otherNumbers: false });
       return { ok: a.ok && b.ok, problems: [...a.problems, ...b.problems] }; };
-    const { text } = await run(userId, "saathi", { system: saathiSystem(character, facts, ctx.styles ?? [], opts), messages: history, cacheSystem: true },
+    const { text } = await run(userId, "saathi", { system: saathiSystem(character, facts, ctx.styles ?? [], opts) + (unsafe ? `\n${ABUSE_NOTE}` : ""), messages: history, cacheSystem: !unsafe },
       { check: (t) => saathiCheck(companionParse(t, opts.memoryOn!).reply), timeoutMs: 15_000 });
     await saved;
     const parsed = companionParse(text, opts.memoryOn!);
     parsed.reply = companionTidy(parsed.reply);
     const s = saathiCheck(parsed.reply);
-    const reply = s.ok ? parsed.reply : "Hmm, let me put that better. Tell me a bit more about what's on your mind?";
+    let reply = s.ok ? parsed.reply : "Hmm, let me put that better. Tell me a bit more about what's on your mind?";
+    if (unsafe && !/\b(?:112|181)\b/.test(reply)) reply = `${reply}\n\n${ABUSE_LINE}`;   // help is always in the reply, whatever the writer said
     await rpc("svc_saathi_save", { p_user: userId, p_char: character, p_role: "assistant", p_body: reply, p_flagged: !s.ok });
     // a memory is only a suggestion: the member approves it in the chat before anything is stored
     return json({ reply, left: left - 1, remember: s.ok && !minor ? parsed.remember : null });
@@ -258,10 +260,10 @@ async function guru(userId: string, client: any, matchId: string) {
   const check = (t: string) => { const x = numberCheck(t, allowed), y = companionCheck(t); return { ok: x.ok && y.ok, problems: [...x.problems, ...y.problems] }; };
   const ask = String(q.body).slice(0, 600);
   try {
-    let { text, verdict } = await run(q.author_id, "guru", { system: guruSystem(facts), messages: [{ role: "user", content: `<user_text>${ask}</user_text>` }] }, { check });
+    let { text, verdict } = await run(q.author_id, "guru", { system: guruSystem(facts), messages: [{ role: "user", content: `<user_text>${fence(ask)}</user_text>` }] }, { check });
     if (!verdict.ok) {
       ({ text, verdict } = await run(q.author_id, "guru", { system: guruSystem(facts), messages: [{ role: "user",
-        content: `<user_text>${ask}</user_text>\nUse only scores and names from the facts.` }] }, { check, attempt: 2 }));
+        content: `<user_text>${fence(ask)}</user_text>\nUse only scores and names from the facts.` }] }, { check, attempt: 2 }));
     }
     const body = verdict.ok ? text.trim() : "Good question! I'd rather not guess. Ask me about your Gunas or Moon signs.";
     await rpc("svc_guru_answer", { p_match: matchId, p_question: q.id, p_body: body });

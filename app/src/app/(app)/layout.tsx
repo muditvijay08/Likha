@@ -21,6 +21,14 @@ function PendingClaim() {
   return null;
 }
 
+const TITLES: Record<string, string> = {
+  home: "Saathi", stars: "Kundli", "my-kundli": "My kundli", discover: "Discover", matches: "Connect", likes: "Likes", chat: "Chat", menu: "You",
+  profile: "Profile", me: "My profile", wallet: "Wallet", store: "Astro Store", checkout: "Checkout", readings: "My readings", report: "Compatibility report",
+  check: "Check With Anyone", saathi: "Saathi", settings: "Settings", safety: "Safety", sos: "SOS", events: "Events", date: "Plan a date",
+  intent: "Intent check", kick: "Daily Kick", tiers: "Tiers", couple: "Couple", family: "Family", notifications: "Notifications", filters: "Filters",
+  help: "Help", invoice: "Invoice", gift: "Gift a reading", "why-not": "Why Not", cupid: "Be a Cupid", travel: "Travel", boost: "Boost",
+};
+
 export default function AppLayout({ children }: { children: ReactNode }) {
   // Start Home's data now, in parallel with the sign-in check below (AppProvider picks up the same request).
   useEffect(() => { api().signedIn().then((yes) => { if (yes) api().prefetchHome?.(); }).catch(() => {}); }, []);
@@ -34,6 +42,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     else if (s.status === "deleted") api().signOut().then(() => router.replace("/start"));
     else router.replace(resumePath(s) === "/home" ? "/bonus" : resumePath(s));
   }, [s, ready, router]);
+  // a title per screen, so screen readers announce where you are and browser tabs say it
+  useEffect(() => {
+    const top = path.split("/")[1] ?? "";
+    document.title = `${TITLES[top] ?? "Likha"}${TITLES[top] ? " · Likha" : ""}`;
+  }, [path]);
   // stay in Discover while using the app: on open, and whenever the app comes back to the front (the server throttles to 5 minutes)
   useEffect(() => {
     if (!ready) return;

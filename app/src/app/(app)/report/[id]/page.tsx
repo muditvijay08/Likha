@@ -10,7 +10,7 @@ import { api, type ProfileFull, type Reading } from "@/lib/api";
 const KOOTAS: [string, string, number, string][] = [
   ["varna", "Varna", 1, "Outlook on work and duty, worked out from your two Moon signs. It has nothing to do with caste, which Likha never asks."], ["vashya", "Vashya", 2, "Who leads, who follows."], ["tara", "Tara", 3, "Luck and wellbeing together."],
   ["yoni", "Yoni", 4, "Physical and emotional comfort."], ["graha_maitri", "Graha Maitri", 5, "Friendship between your Moon signs' lords."],
-  ["gana", "Gana", 6, "Temperament."], ["bhakoot", "Bhakoot", 7, "Family life and growth."], ["nadi", "Nadi", 8, "Health and genes, traditionally the most weighted."],
+  ["gana", "Gana", 6, "Temperament."], ["bhakoot", "Bhakoot", 7, "Family life and growth."], ["nadi", "Nadi", 8, "Energy and temperament match, traditionally the most weighted."],
 ];
 const verdict = (g: number) => g >= 33 ? ["Excellent match", "33 or more Gunas is traditionally excellent."] : g >= 25 ? ["Good match", "25 to 32 Gunas is traditionally good."]
   : g >= 18 ? ["Average match", "18 to 24 Gunas is traditionally acceptable."] : ["Below the traditional mark", "Under 18 Gunas. Many happy couples are here too."];
@@ -43,7 +43,7 @@ export default function Report() {
   doshaLines.push(p.manglik === null ? "" : d.manglik_match ? (p.manglik ? "Manglik: both of you, which traditionally balances out." : "Manglik: neither of you.") : "Manglik: one of you. Families often check this; it's one factor of many.");
   for (const [k, label] of [["nadi", "Nadi"], ["bhakoot", "Bhakoot"], ["gana", "Gana"]] as const) {
     const x = d[k];
-    if (x?.present) doshaLines.push(`${label}: present${x.cancelled ? `, but cancelled because ${x.reason}. Its points count again in the Jodi Score` : ", and no classical cancellation applies. Many families ask a pandit about this one"}.`);
+    if (x?.present) doshaLines.push(`${label}: present${x.cancelled ? `, but cancelled because ${x.reason}.${k === "gana" ? " The Guna points stay as scored" : " Its points count again in the Jodi Score"}` : ", and no classical cancellation applies. Many families ask a pandit about this one"}.`);
   }
   if (!d.nadi?.present && !d.bhakoot?.present) doshaLines.push("Nadi and Bhakoot: no dosha.");
   const sections = r?.content?.sections ?? [];

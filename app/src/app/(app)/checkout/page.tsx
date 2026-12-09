@@ -26,7 +26,7 @@ function Checkout() {
   const pay = () => run(async () => {
     const r = await api().pay(type, key, upi, email.trim() || undefined);
     if (r.paid) router.push(`/payment/${r.order_id}`);
-    else throw new Error("Payment not completed. You weren't charged. Try again whenever you like.");
+    else throw new Error("Payment not completed. If money did leave your account, your credits arrive by themselves within a few minutes, or the bank returns it. Check Wallet before trying again.");
   });
 
   if (w && !pack && !plan) return <div className="app-body pad"><BackButton href="/wallet" /><div className="empty card"><strong>That item isn&apos;t on sale</strong></div></div>;

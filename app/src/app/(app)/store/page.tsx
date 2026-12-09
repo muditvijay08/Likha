@@ -24,7 +24,7 @@ export default function Store() {
         <CreditsPill label="credits" />
       </header>
       {w && w.tier.tier !== "none" && w.tier.discount > 0 && !w.tier.paused_until &&
-        <div style={{ fontSize: 13, background: "#FFD2BC", borderRadius: 12, padding: "10px 14px", fontWeight: 600 }}>{w.tier.label} tier: {w.tier.discount}% off most credit prices below</div>}
+        <div style={{ fontSize: 13, background: "#FFD2BC", borderRadius: 12, padding: "10px 14px", fontWeight: 600 }}>{w.tier.label} tier: prices below already include your {w.tier.discount}% off where it applies</div>}
       <Link href="/check" style={{ display: "flex", flexDirection: "column", gap: 10, padding: 20, borderRadius: 12, background: "var(--rose-soft)", border: "1px solid #FFD2BC", color: "var(--ink)", textDecoration: "none" }}>
         <span style={{ fontSize: 12, fontWeight: 700, color: "#FF5A1F", letterSpacing: ".08em" }}>WORKS WITHOUT THEM JOINING</span>
         <span className="serif" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.15 }}>Check With Anyone</span>

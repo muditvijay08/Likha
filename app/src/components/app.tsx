@@ -72,11 +72,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setHome(h); setPrices(p);
   }, []);
   useEffect(() => { reload().catch(() => {}); }, [reload]);
-  const toast = useCallback((m: string) => { setMsg(m); setTimeout(() => setMsg(null), 2600); }, []);
+  const toast = useCallback((m: string) => { setMsg(m); setTimeout(() => setMsg((cur) => (cur === m ? null : cur)), 5000); }, []);
   return (
     <Ctx.Provider value={{ home, prices, features, reload, toast }}>
       {children}
-      {msg && <div className="toast" role="status">{msg}</div>}
+      {/* the live region stays in the page so screen readers announce each new message */}
+      <div role="status" aria-live="polite" aria-atomic="true" className={msg ? "toast" : "sr"}>{msg ?? ""}</div>
     </Ctx.Provider>
   );
 }
@@ -97,7 +98,7 @@ export function useTried() {
 
 /** The one place that says how the two scores relate (Gunas first, Jodi explained). Matches kundli/likha_kundli/milan.py jodi_score(). */
 export const GUNA_INFO = "Guna Milan: the traditional 36-point kundli match. 18 or more is traditionally acceptable, 25 or more good.";
-export const JODI_INFO = "Likha's own score, out of 100. 70 points come from your Gunas. 15 come from Manglik fit, and 15 from how each person's Venus sits with the other's Moon. If a dosha is classically cancelled, its points count again. The Gunas are the traditional number; the Jodi Score is ours.";
+export const JODI_INFO = "Likha's own score, out of 100. 70 points come from your Gunas. 15 come from Manglik fit, and 15 from how each person's Venus sits with the other's Moon. If a Nadi or Bhakoot dosha is classically cancelled, its points count again. The Gunas are the traditional number; the Jodi Score is ours.";
 
 /** Price label from the member's own price list (after tier discount). */
 export const price = (p: Prices, key: string, fallback: number) => p[key] ?? fallback;

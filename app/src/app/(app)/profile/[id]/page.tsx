@@ -9,6 +9,7 @@ import { api, type ProfileFull } from "@/lib/api";
 import { WhyThisMatch } from "@/components/match-intel";
 import { LABELS } from "@/lib/match-intel";
 import { manglikText, manglikLabel, MANGLIK_TIP } from "@/lib/manglik";
+import { feetInches } from "@/lib/height";
 
 const round = { position: "absolute", top: 16, width: 44, height: 44, borderRadius: 999, background: "rgba(255,255,255,0.92)", color: "var(--ink)",
   display: "flex", alignItems: "center", justifyContent: "center", border: 0 } as const;
@@ -94,7 +95,7 @@ export default function Profile() {
           {p.goal && <span className="tag goal">{GOAL_LABEL[p.goal]}</span>}
           {p.diet && <span className="tag">{DIET_LABEL[p.diet] ?? p.diet}</span>}
           {p.languages?.length > 0 && <span className="tag">{p.languages.join(", ")}</span>}
-          {p.height_cm && <span className="tag">{Math.floor(p.height_cm / 30.48)}′{Math.round((p.height_cm / 2.54) % 12)}″</span>}
+          {feetInches(p.height_cm) && <span className="tag">{feetInches(p.height_cm)}</span>}
           {p.liked_me && <span className="tag goal">Likes you</span>}
         </div>
         {lifeLine(p) && <span style={{ fontSize: 13, color: "var(--muted)" }}>{lifeLine(p)}</span>}

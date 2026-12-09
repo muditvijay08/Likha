@@ -36,7 +36,7 @@ export default async function RashiPage({ params }: { params: Promise<{ sign: st
         <h2>Nakshatras in {r.hi}</h2>
         <p>{nakshatrasOf(r.i).join(", ")}. Your nakshatra decides 24 of the 36 Guna points, so two {r.hi} Moons can match very differently.</p>
         <h2>Best Moon-sign matches for {r.hi}</h2>
-        <p>Counting only what Moon signs decide (Graha Maitri and Bhakoot, 12 of 36 points), {r.hi} gets on most easily with {best.map((b) => `${b.o.hi} (${b.o.en})`).join(", ")}.</p>
+        <p>Counting Graha Maitri and Bhakoot (12 of the 36 points, both set by Moon signs), {r.hi} gets on most easily with {best.map((b) => `${b.o.hi} (${b.o.en})`).join(", ")}.</p>
         <table className="t"><thead><tr><th>With</th><th>Moon-sign points</th><th>In short</th></tr></thead><tbody>
           {pairs.map(({ o, p }) => <tr key={o.slug}><td><Link href={`/compatibility/${p.slug}`}>{o.hi} ({o.en})</Link></td><td>{p.points} / 12</td><td>{BAND_WORD[p.band]}</td></tr>)}
         </tbody></table>

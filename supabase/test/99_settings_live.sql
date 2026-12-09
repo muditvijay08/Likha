@@ -108,13 +108,21 @@ insert into seen select 'old_pay', id::text from public.payments where razorpay_
 select pg_temp.act_as_team('d4000000-0000-0000-0000-000000000002');
 select pg_temp.denied('pack bought 20 days ago: bank refund outside the 7-day window', $q$ select public.team_refund('f5000000-0000-0000-0000-000000000006', 'bank', 'late', null, 9900, (select v::uuid from seen where k = 'old_pay')) $q$);
 
--- ---- auto_suspend
+-- ---- auto_suspend (part 48: only reports the team acted on count; "Close, no action" doesn't)
 select pg_temp.act_as_server();
-insert into public.reports (reporter_id, reported_id, reason, status, resolved_at)
-select r, 'f5000000-0000-0000-0000-000000000003', 'harassment', 'resolved', now() from unnest(array['f5000000-0000-0000-0000-000000000001','f5000000-0000-0000-0000-000000000002']::uuid[]) r;
+with r as (
+  insert into public.reports (reporter_id, reported_id, reason, status, resolved_at)
+  select r, 'f5000000-0000-0000-0000-000000000003', 'harassment', 'resolved', now() from unnest(array['f5000000-0000-0000-0000-000000000001','f5000000-0000-0000-0000-000000000002']::uuid[]) r
+  returning id)
+insert into public.moderation_actions (user_id, action, reason, report_id, actor_type) select 'f5000000-0000-0000-0000-000000000003', 'warn', 'Rude', id, 'team' from r;
 insert into public.reports (id, reporter_id, reported_id, reason) values ('e5000000-0000-0000-0000-000000000001', 'f5000000-0000-0000-0000-000000000006', 'f5000000-0000-0000-0000-000000000003', 'harassment');
+insert into public.reports (id, reporter_id, reported_id, reason) values ('e5000000-0000-0000-0000-000000000002', 'f5000000-0000-0000-0000-000000000006', 'f5000000-0000-0000-0000-000000000003', 'harassment');
 select pg_temp.act_as_team('d4000000-0000-0000-0000-000000000003');
-select pg_temp.step('third report upheld', $q$ select public.admin_resolve_report('e5000000-0000-0000-0000-000000000001', 'resolved', 'Rude messages confirmed') $q$);
+select pg_temp.step('a report closed with no action', $q$ select public.admin_resolve_report('e5000000-0000-0000-0000-000000000002', 'resolved', 'Nothing found') $q$);
+select pg_temp.act_as_server();
+select pg_temp.check('"Close, no action" is not upheld: still active', $q$ select status = 'active' from public.profiles where id = 'f5000000-0000-0000-0000-000000000003' $q$);
+select pg_temp.act_as_team('d4000000-0000-0000-0000-000000000003');
+select pg_temp.step('third report upheld with a warning', $q$ select public.admin_resolve_report('e5000000-0000-0000-0000-000000000001', 'resolved', 'Rude messages confirmed', 'warn') $q$);
 select pg_temp.act_as_server();
 select pg_temp.check('3 upheld reports from 3 people: suspended automatically', $q$ select status = 'suspended' from public.profiles where id = 'f5000000-0000-0000-0000-000000000003' $q$);
 

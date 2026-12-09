@@ -296,3 +296,36 @@ select pg_temp.denied('the same number can''t start again with an older year', $
 select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
 select pg_temp.check('an adult''s birth details save as before', $q$select public.save_birth_details('1996-05-01', '07:30', 'Jaipur', 'x', 26.9, 75.7, 'Asia/Kolkata', 330) in ('ok')$q$);
 select pg_temp.denied('a date in the future is refused', $q$select public.save_birth_details((current_date + 1), '07:30', 'Jaipur', 'x', 26.9, 75.7, 'Asia/Kolkata', 330)$q$);
+
+\echo ======================= Part 48: review fixes =======================
+-- payments never move backwards; a second capture is flagged, not an error
+select pg_temp.act_as_server();
+select public.svc_create_payment('f5000000-0000-0000-0000-000000000002', 'pack', 'best', 49900, 'f5_order_48');
+select public.svc_record_payment('f5_order_48', 'f5_pay_48', 'captured', 'upi', 49900, '{}');
+select public.svc_record_payment('f5_order_48', 'f5_pay_48', 'authorized', 'upi', 49900, '{}');
+select pg_temp.check('a late "authorized" event leaves the payment captured', $q$select status = 'captured' from public.payments where razorpay_order_id = 'f5_order_48'$q$);
+select pg_temp.step('a second capture on the same order does not error', $q$select public.svc_record_payment('f5_order_48', 'f5_pay_48b', 'captured', 'upi', 49900, '{}')$q$);
+select pg_temp.check('...it is flagged for a refund and credited only once', $q$select needs_review and review_reason like '%second payment%' and pg_temp.n('select count(*) from public.credit_ledger where idempotency_key like ''pay:f5_pay_48%''') = 1 from public.payments where razorpay_order_id = 'f5_order_48'$q$);
+
+-- payouts wait for a verified UPI ID
+insert into public.cupids (user_id, terms_version) values ('f5000000-0000-0000-0000-000000000002', 'v1') on conflict do nothing;
+insert into private.cupid_kyc (cupid_id, legal_name, pan, upi_id, resident_india, status) values ('f5000000-0000-0000-0000-000000000002', 'Tara K', 'ABCDE1234F', 'tara@okicici', true, 'submitted')
+  on conflict (cupid_id) do update set status = 'submitted', upi_id = 'tara@okicici';
+insert into public.cupid_payouts (id, cupid_id, gross_paise, net_paise, tds_rate_pct, fy, status) values
+  ('c5500000-0000-0000-0000-000000000048', 'f5000000-0000-0000-0000-000000000002', 50000, 50000, 0, '2026-27', 'approved');
+select pg_temp.check('an approved payout to a changed, unverified UPI ID is not sent', $q$select not exists (select 1 from public.svc_cupid_payouts_to_send(50) x where x.payout_id = 'c5500000-0000-0000-0000-000000000048')$q$);
+update private.cupid_kyc set status = 'verified' where cupid_id = 'f5000000-0000-0000-0000-000000000002';
+select pg_temp.check('once the team verifies it, the payout goes out', $q$select exists (select 1 from public.svc_cupid_payouts_to_send(50) x where x.payout_id = 'c5500000-0000-0000-0000-000000000048')$q$);
+
+-- verified badge: making another photo the main one asks for a fresh check
+update public.profiles set selfie_status = 'passed', status = 'active' where id = 'f5000000-0000-0000-0000-000000000002';
+insert into public.photos (user_id, storage_path, position, moderation_status) values
+  ('f5000000-0000-0000-0000-000000000002', 'f5000000-0000-0000-0000-000000000002/m1.jpg', 1, 'approved'),
+  ('f5000000-0000-0000-0000-000000000002', 'f5000000-0000-0000-0000-000000000002/m2.jpg', 2, 'approved')
+  on conflict do nothing;
+update public.profiles set selfie_status = 'passed' where id = 'f5000000-0000-0000-0000-000000000002';
+select pg_temp.act_as('f5000000-0000-0000-0000-000000000002');
+update public.photos set position = 6 where user_id = auth.uid() and position = 1;
+update public.photos set position = 1 where user_id = auth.uid() and position = 2;
+select pg_temp.act_as_server();
+select pg_temp.check('swapping photos so a new face is first sends the badge back for review', $q$select selfie_status = 'manual_review' from public.profiles where id = 'f5000000-0000-0000-0000-000000000002'$q$);

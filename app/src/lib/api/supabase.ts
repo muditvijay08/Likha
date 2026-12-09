@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { friendlyError } from "./errors";
 import type { DataExport, ConsentItem,
   Announcement, BoostState, ConsentNeeded, ConsentReq, CoupleState, CrushLanding, CupidState, DueCheckin, GiftLanding, Invites, SevenState, Story, TravelCity, TravelState, Universe,
   AccountState, DateShare, History, Invoice, MyProfile, Notice, NotifPrefs, ProfilePatch, ReportReason, Ticket, Toolkit, TrustedContact,
@@ -12,47 +13,10 @@ import type { DataExport, ConsentItem,
   DateItem,
 } from "./types";
 
-/** Errors the database raises on purpose, in member words. */
-const FRIENDLY: [string, string][] = [
-  ["insufficient_credits", "Not enough credits. Top up your wallet to continue."],
-  ["daily_like_limit", "That's all your likes for today. New ones arrive at midnight."],
-  ["profile not available", "This profile isn't available any more."],
-  ["kick_not_ready", "Today's Kick is still being written. Check back in a little while."],
-  ["account not active", "Finish your profile to start liking people."],
-  ["chat_closed", "This chat has ended."],
-  ["she_messages_first", "They chose to send the first message. You can reply once they say hi."],
-  ["media_after_chat", "Photos and voice notes open once you've both sent 3 messages."],
-  ["verify_first", "Your selfie is being checked. Likes unlock once you're verified."],
-  ["otp_needed", "Please confirm with the code we just sent."],
-  ["pick a trusted contact", "Add someone you trust first."],
-  ["appeal window closed", "The 30 days to appeal this decision have passed."],
-  ["daily_limit", "That's the most for today. Try again tomorrow."],
-  ["kundli_not_ready", "Your kundli is still being made. Try again in a minute."],
-  ["delivery date is in the past", "Pick today or a later date."],
-  ["guru_busy", "Guru Ji is still answering the last question."],
-  ["guru_no_questions", "No questions left for you two. Get 20 more to keep asking."],
-  ["both main photos must be approved first", "Both of your main photos need to be approved first."],
-  ["boost_active", "You already have a Boost running or booked."],
-  ["schedule within the next 24 hours", "Pick a time within the next 24 hours."],
-  ["give the moment a title", "Give the moment a title."],
-  ["kyc_needed", "Add your PAN and UPI details first. We check them within 2 working days."],
-  ["below_minimum", "You can withdraw once you have ₹500 approved."],
-  ["cash_payouts_india_only", "Cash payouts are for people living in India."],
-  ["link_limit", "That's the most links you can have."],
-  ["code not allowed", "Pick a different link name."],
-  ["cupid_off", "Be a Cupid isn't open right now."],
-  ["this link was sent to a different number", "This link was sent to a different number. Sign in with the number it was sent to."],
-  ["this gift was sent to a different number", "This gift was sent to a different number. Sign in with the number it was sent to."],
-  ["link expired or already used", "This link has expired or was already used."],
-  ["gift expired or already opened", "This gift has expired or was already opened."],
-  ["not yet: opens on", "This gift opens on the date they picked. Come back then."],
-  ["invalid invite code", "That invite code didn't work."],
-];
-
+/** Errors the database raises on purpose, in member words (lib/api/errors.ts). */
 function fail(error: { message: string } | null, what: string): void {
   if (!error) return;
-  const f = FRIENDLY.find(([code]) => error.message.includes(code));
-  throw new Error(f ? f[1] : `${what}: ${error.message}`);
+  throw new Error(friendlyError(error.message, what));
 }
 
 export class SupabaseApi implements Api {

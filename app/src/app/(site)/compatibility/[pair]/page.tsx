@@ -48,7 +48,7 @@ export default async function PairPage({ params }: { params: Promise<{ pair: str
           </div>
           <div className="stack" style={{ gap: 8, flex: 1, minWidth: 220 }}>
             <span className={`badge ${p.band === "strong" || p.band === "good" ? "green" : p.band === "mixed" ? "" : "rose"}`} style={{ alignSelf: "flex-start" }}>{BAND_WORD[p.band]}</span>
-            <span className="sub">Graha Maitri {p.maitri} of 5 · Bhakoot {bkPoints} of 7{bk.dosha ? (bk.cancelled ? " (dosha cancelled)" : " (Bhakoot dosha)") : ""}. The other 24 Gunas depend on your two nakshatras.</span>
+            <span className="sub">Graha Maitri {p.maitri} of 5 · Bhakoot {bkPoints} of 7{bk.dosha ? (bk.cancelled ? " (dosha cancelled)" : " (Bhakoot dosha)") : ""}. Another 21 (Tara, Yoni, Gana and Nadi) depend on your two nakshatras.</span>
           </div>
         </div>
       </div></section>
@@ -64,13 +64,13 @@ export default async function PairPage({ params }: { params: Promise<{ pair: str
         <p>{BHAKOOT_MEANING[bk.pair]}</p>
         {bk.dosha && <p>{bk.cancelled ? `The dosha is cancelled because ${bk.cancelled}, so the 7 points are counted back.` : "There's no classical cancellation for this pair, so it scores 0 of 7. Other parts of the chart can still balance it."}</p>}
         <h2>What this doesn&apos;t tell you</h2>
-        <p>Moon signs decide 12 of the 36 Gunas. The other 24 (Tara, Yoni, Gana and Nadi) come from your nakshatras, and Nadi alone is worth 8.
+        <p>Graha Maitri and Bhakoot, worth 12 of the 36 Gunas, come from Moon signs. Tara, Yoni, Gana and Nadi, worth 21, come from your nakshatras, and Nadi alone is worth 8. The last 3 are smaller kootas.
           Two people with these signs can score anywhere from low to excellent. And no score is a promise: how you treat each other matters most.</p>
         <p><Link href={`/rashi/${a.slug}`}>More about {a.hi}</Link>{!same && <> · <Link href={`/rashi/${b.slug}`}>More about {b.hi}</Link></>} · <Link href="/kundli-matching">How kundli matching works</Link></p>
       </div></section>
       <section><div className="wrap narrow">
         <Faq items={[
-          [`Are ${a.hi} and ${b.hi} compatible?`, `By Moon signs alone they score ${p.points} of 12 points (${BAND_WORD[p.band].toLowerCase()}). The full answer needs both nakshatras, which decide the other 24 Gunas.`],
+          [`Are ${a.hi} and ${b.hi} compatible?`, `By Moon signs alone they score ${p.points} of 12 points (${BAND_WORD[p.band].toLowerCase()}). The full answer needs both nakshatras, which decide another 21 Gunas.`],
           [`Is there Bhakoot dosha between ${a.hi} and ${b.hi}?`, bk.dosha ? `Their signs are ${bk.pair} apart, which is a Bhakoot dosha position. ${bk.cancelled ? `It's cancelled because ${bk.cancelled}.` : "There's no classical cancellation for this pair."}` : `No. Their signs are ${bk.pair} apart, which is a favourable position (7 of 7).`],
         ]} />
       </div></section>

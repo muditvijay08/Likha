@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Screen } from "@/components/ui";
 import { api, type FamilyPage } from "@/lib/api";
 import { manglikText, manglikLabel } from "@/lib/manglik";
+import { feetInches } from "@/lib/height";
 
 const KOOTAS: [string, string, number][] = [["varna", "Varna", 1], ["vashya", "Vashya", 2], ["tara", "Tara", 3], ["yoni", "Yoni", 4],
   ["graha_maitri", "Graha Maitri", 5], ["gana", "Gana", 6], ["bhakoot", "Bhakoot", 7], ["nadi", "Nadi", 8]];
@@ -28,7 +29,7 @@ export default function FamilyView() {
   );
   const p = v.person, m = v.match;
   const facts = [p.age ? `${p.age} years` : null, p.city, p.hometown && p.hometown !== p.city ? `from ${p.hometown}` : null,
-    p.height_cm ? `${Math.floor(p.height_cm / 30.48)}′${Math.round((p.height_cm / 2.54) % 12)}″` : null].filter(Boolean).join(" · ");
+    feetInches(p.height_cm)].filter(Boolean).join(" · ");
   const life = [p.profession, p.education, p.marital_status ? MARITAL[p.marital_status] : null, p.marriage_timeline ? TIMELINE[p.marriage_timeline] : null,
     p.diet ? DIET[p.diet] : null, p.languages?.length ? p.languages.join(", ") : null].filter(Boolean) as string[];
   const doshaLines = m ? (["nadi", "bhakoot", "gana"] as const).flatMap((k) => {
