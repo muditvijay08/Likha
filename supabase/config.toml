@@ -51,8 +51,6 @@ verify_jwt = false        # Supabase Auth Send SMS hook (Standard Webhooks signa
 [functions.cupid-redirect]
 verify_jwt = false
 
-[functions.seed-sample-photos]
-verify_jwt = false
 
 [functions.net-probe]
 verify_jwt = false
