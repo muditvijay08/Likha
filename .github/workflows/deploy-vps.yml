@@ -1,6 +1,8 @@
 # Tests every push and pull request. A push to main deploys to the VPS (deploy/vps) only after every test passes.
 # Deploy is off until the repository variable VPS_ENABLED is "true".
 # Secrets (set by following deploy/vps/install.sh): VPS_HOST, VPS_SSH_KEY (can only run likha-update), VPS_KNOWN_HOSTS.
+# Edge Functions deploy too once the variable FUNCTIONS_ENABLED is "true", with the secrets SUPABASE_ACCESS_TOKEN
+# (supabase.com > Account > Access tokens) and the variable SUPABASE_PROJECT_REF.
 name: Test and deploy
 on:
   push:
@@ -91,3 +93,26 @@ jobs:
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           # The server's key for this account runs exactly one command (likha-update), whatever is sent.
           ssh -o StrictHostKeyChecking=yes likha-deploy@"$VPS_HOST" deploy
+
+  functions-deploy:
+    needs: [database, functions, kundli, web]
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.FUNCTIONS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Deploy every Edge Function with its sign-in setting (supabase/config.toml)
+        run: |
+          set -euo pipefail
+          for dir in supabase/functions/*/; do
+            name="$(basename "$dir")"; [ "$name" = "_shared" ] && continue
+            setting="$(awk -v f="[functions.$name]" '$0==f{getline; print $3; exit}' supabase/config.toml)"
+            [ -n "$setting" ] || { echo "$name is missing from supabase/config.toml"; exit 1; }
+            flag=(); [ "$setting" = "false" ] && flag=(--no-verify-jwt)
+            supabase functions deploy "$name" --project-ref "$SUPABASE_PROJECT_REF" "${flag[@]}"
+          done
