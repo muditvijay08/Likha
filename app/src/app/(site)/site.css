@@ -315,3 +315,36 @@
 .price-table th, .price-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line, #E7E2F3); vertical-align: top; }
 .price-table th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .price-table td:last-child, .price-table th:last-child { text-align: right; white-space: nowrap; }
+
+/* Home hero (Dec 2026): a real photo with a sample kundli match on top */
+.hero-art { position: relative; width: 100%; max-width: 520px; justify-self: center; padding-bottom: 28px; }
+.hero-photo { margin: 0; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: #2A2420; }
+.kundli-art.hero-match { position: absolute; left: -28px; bottom: 0; aspect-ratio: auto; max-width: 270px; width: auto; display: grid; grid-template-columns: 64px 1fr; gap: 6px 14px;
+  align-items: center; padding: 16px 18px; border-radius: 14px; background: rgba(17, 17, 17, .92); border: 1px solid rgba(255, 176, 32, .35); color: #fff; }
+.hero-match svg.mini { width: 64px; height: 64px; overflow: visible; }
+.hero-match .score b { display: block; font: 400 44px/1 var(--display); color: var(--action, #FF5A1F); }
+.hero-match .score span { font: 600 13px var(--sans); color: #FFF8EF; }
+.hero-match ul { grid-column: 1 / -1; list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hero-match li { font: 600 12px var(--sans); padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #FFF8EF; }
+.hero-match li b { color: var(--action, #FF5A1F); }
+.hero-match .tag { position: absolute; top: -10px; right: 12px; font: 700 10px var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: #FFF8EF; color: #111; }
+.hero-credit { position: absolute; right: 0; bottom: 4px; margin: 0; font-size: 11px; color: rgba(255, 248, 239, .7); }
+.home-hero .proof { margin: -6px 0 0; font: 500 14px/1.5 var(--sans); color: rgba(255, 248, 239, .75); max-width: 520px; }
+@media (max-width: 900px) { .home-hero { padding-bottom: 170px !important; } .kundli-art.hero-match { position: relative; left: auto; bottom: auto; margin: -72px 12px 0; max-width: none; } .hero-art { max-width: 460px; padding-bottom: 0; } .hero-credit { position: static; text-align: right; margin-top: 8px; } }
+
+/* Real app screens */
+.screens { background: #fff; }
+.screens .sec-head p { max-width: 560px; color: var(--muted); margin: 10px 0 0; }
+.screen-row { list-style: none; margin: 28px 0 0; padding: 0 0 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+.screen-row li h3 { margin: 14px 0 4px; font: 700 16px var(--sans); text-transform: none; }
+.screen-row li p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.screen-frame { border-radius: 26px; padding: 7px; background: #111; box-shadow: 0 18px 40px rgba(17, 17, 17, .18); }
+.screen-frame img { display: block; width: 100%; height: auto; border-radius: 20px; }
+.screens .credit { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
+@media (max-width: 900px) {
+  .screen-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin-right: -16px; padding-right: 16px; }
+  .screen-row li { flex: 0 0 62%; scroll-snap-align: start; }
+}
+.written-photo { margin: 0; }
+.written-photo .ph { aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: var(--sandstone, #FFF8EF); }
+.written-photo figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }

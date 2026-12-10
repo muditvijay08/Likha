@@ -4,15 +4,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Cta, Faq, JsonLd, RashiLinks } from "@/components/site/chrome";
 import { CityUnlocks, SignedInRedirect, WaitlistForm } from "@/components/site/client";
-import { GUIDES, SITE_URL, TAGLINE } from "@/lib/site";
+import { GUIDES, SITE_URL } from "@/lib/site";
 import { appLd, organizationLd } from "@/lib/about";
 import { StockPhoto } from "@/components/stock-photo";
 
 export const metadata: Metadata = {
-  title: "Likha · Kundli-first dating app · Swipe less, match written in the stars",
-  description: "Real people, matched by your kundli. See your Guna Milan and Jodi Score on every profile. Dating is free. Join as a Founding Member: Jaipur is live, Pune, Ahmedabad and Dubai open next.",
+  title: "Likha · Modern dating with your kundli at the centre",
+  description: "Are the stars on your side? Likha is a modern dating app built around your kundli: Guna Milan, Jodi Score and real-life fit on every profile, before you take it ahead. Real, verified people. Free to date. Jaipur is live.",
   alternates: { canonical: "/" },
-  openGraph: { title: "Likha · Kundli-first dating", description: "Real people, matched by your kundli. Dating is free.", url: "/", siteName: "Likha", locale: "en_IN", type: "website" },
+  openGraph: { title: "Likha · Are the stars on your side?", description: "Modern dating with your kundli at the centre. Real, verified people. Free to date.", url: "/", siteName: "Likha", locale: "en_IN", type: "website" },
 };
 
 const FAQ: [string, string][] = [
@@ -23,46 +23,36 @@ const FAQ: [string, string][] = [
   ["When does my city open?", "Each city opens when it reaches its Founding Members. Join the list and we'll send you one SMS the day your city opens."],
 ];
 
-// North Indian chart: houses run anticlockwise from the top diamond. Sign numbers as on a real chart (Simha lagna).
-const HOUSES: [number, number][] = [[200, 118], [110, 52], [52, 110], [118, 200], [52, 290], [110, 352], [200, 282], [290, 352], [348, 290], [282, 200], [348, 110], [290, 52]];
-
-function KundliArt() {
+// The hero: real people first, with a sample of what Likha adds (the kundli match). The mini chart draws itself and
+// the Gunas count up once (one of the three motion moments); both stay still for people who prefer less motion.
+function HeroArt() {
   return (
-    <div className="kundli-art" role="img" aria-label="A North Indian kundli chart with 27 of 36 Gunas matched, between two sample profiles">
-      <svg className="chart" viewBox="0 0 400 400" aria-hidden="true">
-        <path className="ln" pathLength={1} d="M20 20H380V380H20Z" />
-        <path className="ln soft" pathLength={1} d="M20 20L380 380" />
-        <path className="ln soft" pathLength={1} d="M380 20L20 380" />
-        <path className="ln" pathLength={1} d="M200 20L380 200L200 380L20 200Z" />
-        <circle cx="200" cy="200" r="74" fill="#1F1C19" stroke="rgba(255,176,32,.5)" strokeWidth="1.2" />
-        {HOUSES.map(([x, y], i) => <text key={i} className="glyph" x={x} y={y} textAnchor="middle" dominantBaseline="middle">{((i + 4) % 12) + 1}</text>)}
-        <path className="moon" d="M128 222a12 12 0 1 0 12 -16a9 9 0 1 1 -12 16z" />
-        <path className="moon" d="M300 222a12 12 0 1 0 12 -16a9 9 0 1 1 -12 16z" />
-      </svg>
-      <div className="gunas"><b className="count" aria-hidden="true" /><span>of 36 Gunas</span></div>
-      <div className="k-card her"><span className="av" style={{ background: "#FFEDDE", color: "#111111" }}>R</span><span>Riya, 26<small>Jodi Score 92/100</small></span></div>
-      <div className="k-card him"><span className="av" style={{ background: "#FFEDDE", color: "#111111" }}>A</span><span>Aarav, 28<small>Meen Moon</small></span></div>
-      <span className="sample">Sample profiles</span>
+    <div className="hero-art">
+      <figure className="hero-photo"><StockPhoto name="laugh" eager sizes="(max-width: 900px) 100vw, 46vw" /></figure>
+      <div className="kundli-art hero-match" role="img" aria-label="Sample match: 27 of 36 Gunas, Jodi Score 92 of 100, Moon signs supportive, no dosha">
+        <svg className="mini" viewBox="0 0 100 100" aria-hidden="true">
+          <path className="ln" pathLength={1} d="M4 4H96V96H4Z" />
+          <path className="ln soft" pathLength={1} d="M4 4L96 96" />
+          <path className="ln soft" pathLength={1} d="M96 4L4 96" />
+          <path className="ln" pathLength={1} d="M50 4L96 50L50 96L4 50Z" />
+        </svg>
+        <div className="score"><b className="count" aria-hidden="true" /><span>of 36 Gunas</span></div>
+        <ul aria-hidden="true"><li><b>92</b>/100 Jodi Score</li><li>Moon signs: supportive</li><li>No dosha</li></ul>
+        <span className="tag">Sample match</span>
+      </div>
+      <p className="hero-credit">Photo: Pexels. Models, not Likha members.</p>
     </div>
   );
 }
 
-function Phone() {
-  return (
-    <figure style={{ margin: 0 }}>
-      <div className="phone" aria-hidden="true"><div className="scr">
-        <div className="photo">R<span className="score">Jodi 92</span></div>
-        <div className="body">
-          <span className="name">Riya, 26</span>
-          <div className="facts"><span>Kanya Moon</span><span>Hasta</span><span>27 of 36 Gunas</span><span>Not Manglik</span></div>
-          <span className="why">Two earth Moons: steady, loyal, practical. Talk about plans early and you&apos;ll get on easily.</span>
-          <div className="acts"><span>Pass</span><span className="like">Like</span></div>
-        </div>
-      </div></div>
-      <figcaption className="phone-cap">A sample profile, as you&apos;ll see it in the app</figcaption>
-    </figure>
-  );
-}
+// Real screens from the app (demo build, sample profiles). Regenerate them when the screens change.
+const SCREENS: [string, string, string][] = [
+  ["discover", "Gunas on every profile", "Guna Milan and Jodi Score, from both real charts, before you like anyone."],
+  ["stars", "Your stars, every day", "Today's best match, who likes you, and the good hours to say hi."],
+  ["reallife", "Beyond the stars", "Real-life fit from what you both shared: plans, food, family. Never a number."],
+  ["match", "Both said yes", "The kundli picks a good time to start talking."],
+  ["sharedate", "Safe first dates", "Share the plan with someone you trust. We check in after."],
+];
 
 export default function Home() {
   return (
@@ -78,15 +68,16 @@ export default function Home() {
         <div className="wrap grid">
           <div className="copy">
             <p className="deva" lang="hi" style={{ margin: 0 }}>जो लिखा है, वो मिलेगा</p>
-            <h1>{TAGLINE}</h1>
-            <p className="lead">Likha is a dating app that starts with your kundli. Every profile shows how your charts match, so you meet people who suit you. Dating is free.</p>
+            <h1>Are the stars on your side?</h1>
+            <p className="lead">Likha is modern dating with your kundli at the centre. Before you take it ahead, see how your charts match: Guna Milan, Jodi Score and real-life fit on every profile. Real, verified people. Free to date.</p>
+            <p className="proof">Charts worked out from NASA JPL planet data, the Lahiri ayanamsa and classical Guna Milan rules. Not guesses.</p>
             <div className="actions">
               <Link className="pill-btn lg" href="/start">In Jaipur? Start free</Link>
               <Link className="pill-btn lg ghost" href="#join">Other city? Join the Founding Members</Link>
             </div>
             <span className="live"><i aria-hidden="true" />Jaipur is open now. Other cities open city by city.</span>
           </div>
-          <KundliArt />
+          <HeroArt />
         </div>
       </section>
 
@@ -98,6 +89,21 @@ export default function Home() {
             <p className="lead">Put your name down for your city. You&apos;ll get one SMS the day it opens, and an invite link that moves you up the list for every friend who joins.</p>
             <CityUnlocks />
           </div>
+        </div>
+      </section>
+
+      <section className="screens" aria-labelledby="screens-h">
+        <div className="wrap">
+          <div className="sec-head"><h2 id="screens-h">Your kundli, at every step</h2><p>From the first profile to the first date, the stars sit right next to the person.</p></div>
+          <ul className="screen-row">
+            {SCREENS.map(([f, t, d]) => (
+              <li key={f}>
+                <div className="screen-frame"><img src={`/screens/${f}.webp`} width={585} height={1266} alt={`Likha app: ${t}`} loading="lazy" decoding="async" /></div>
+                <h3>{t}</h3><p>{d}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="credit">Screens from the Likha app. Sample profiles, not real people.</p>
         </div>
       </section>
 
@@ -113,7 +119,7 @@ export default function Home() {
             </ol>
             <p style={{ marginTop: 28 }}><Link href="/how-it-works">More about how Likha works</Link></p>
           </div>
-          <Phone />
+          <figure className="written-photo"><div className="ph"><StockPhoto name="her" sizes="(max-width: 900px) 100vw, 340px" /></div><figcaption>Photo: Pexels. A model, not a Likha member.</figcaption></figure>
         </div>
       </section>
 
@@ -121,7 +127,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head"><h2>Moments worth matching for</h2><p>The chai that turns into an hour. The joke only you two get. Likha starts with the stars; the rest is yours.</p></div>
           <div className="mosaic">
-            <figure className="m1"><StockPhoto name="laugh" sizes="(max-width: 900px) 100vw, 55vw" /></figure>
+            <figure className="m1"><StockPhoto name="lake" sizes="(max-width: 900px) 100vw, 55vw" /></figure>
             <figure className="m2"><StockPhoto name="chai" /></figure>
             <figure className="m3"><StockPhoto name="talk" /></figure>
           </div>
