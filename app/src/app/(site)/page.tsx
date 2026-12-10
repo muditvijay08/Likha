@@ -40,6 +40,8 @@ function HeroArt() {
         <ul aria-hidden="true"><li><b>92</b>/100 Jodi Score</li><li>Moon signs: supportive</li><li>No dosha</li></ul>
         <span className="tag">Sample match</span>
       </div>
+      <span className="sticker s1" aria-hidden="true">Mummy will ask your nakshatra. Ab answer ready hai.</span>
+      <span className="sticker s2" aria-hidden="true">27/36. Shaadi material? 👀</span>
       <p className="hero-credit">Photo: Pexels. Models, not Likha members.</p>
     </div>
   );
@@ -47,11 +49,11 @@ function HeroArt() {
 
 // Real screens from the app (demo build, sample profiles). Regenerate them when the screens change.
 const SCREENS: [string, string, string][] = [
-  ["discover", "Gunas on every profile", "Guna Milan and Jodi Score, from both real charts, before you like anyone."],
-  ["stars", "Your stars, every day", "Today's best match, who likes you, and the good hours to say hi."],
-  ["reallife", "Beyond the stars", "Real-life fit from what you both shared: plans, food, family. Never a number."],
-  ["match", "Both said yes", "The kundli picks a good time to start talking."],
-  ["sharedate", "Safe first dates", "Share the plan with someone you trust. We check in after."],
+  ["discover", "Gunas on every profile", "Know the score before you even say hi. From both real charts, not vibes."],
+  ["stars", "Your stars, every day", "Who's into you, today's best match, and exactly when to text."],
+  ["reallife", "Beyond the stars", "Chai or coffee? Kids now or later? Joint family? Ab pehle se pata chalega."],
+  ["match", "Both said yes", "Ab baat karo! The stars even pick a good time to start."],
+  ["sharedate", "Safe first dates", "Someone you trust knows where you are. Masti, but safely."],
 ];
 
 export default function Home() {
@@ -68,14 +70,14 @@ export default function Home() {
         <div className="wrap grid">
           <div className="copy">
             <p className="deva" lang="hi" style={{ margin: 0 }}>जो लिखा है, वो मिलेगा</p>
-            <h1>Are the stars on your side?</h1>
-            <p className="lead">Likha is modern dating with your kundli at the centre. Before you take it ahead, see how your charts match: Guna Milan, Jodi Score and real-life fit on every profile. Real, verified people. Free to date.</p>
-            <p className="proof">Charts worked out from NASA JPL planet data, the Lahiri ayanamsa and classical Guna Milan rules. Not guesses.</p>
+            <h1>Dil bole yes. <span className="line2">Stars bole?</span></h1>
+            <p className="lead">Likha is modern dating with your kundli at the centre. Before you take it ahead, find out if the stars are rooting for you two: Guna Milan, Jodi Score and real-life fit on every profile. Real people. Free to date. No pandit uncle needed.</p>
+            <p className="proof">Planet positions from NASA JPL data. Haan, NASA. Plus the Lahiri ayanamsa and classical Guna Milan rules, so no guesswork.</p>
             <div className="actions">
-              <Link className="pill-btn lg" href="/start">In Jaipur? Start free</Link>
-              <Link className="pill-btn lg ghost" href="#join">Other city? Join the Founding Members</Link>
+              <Link className="pill-btn lg" href="/start">In Jaipur? Shuru karo, free</Link>
+              <Link className="pill-btn lg ghost" href="#join">Other city? Line mein lag jao</Link>
             </div>
-            <span className="live"><i aria-hidden="true" />Jaipur is open now. Other cities open city by city.</span>
+            <span className="live"><i aria-hidden="true" />Jaipur is open now. Your city? Bas thoda sa wait.</span>
           </div>
           <HeroArt />
         </div>
@@ -94,7 +96,7 @@ export default function Home() {
 
       <section className="screens" aria-labelledby="screens-h">
         <div className="wrap">
-          <div className="sec-head"><h2 id="screens-h">Your kundli, at every step</h2><p>From the first profile to the first date, the stars sit right next to the person.</p></div>
+          <div className="sec-head"><h2 id="screens-h">Har step pe, stars saath</h2><p>From the first &ldquo;hi&rdquo; to the first date, your kundli is the wingman you never had.</p></div>
           <ul className="screen-row">
             {SCREENS.map(([f, t, d]) => (
               <li key={f}>
@@ -110,12 +112,12 @@ export default function Home() {
       <section className="written">
         <div className="wrap grid">
           <div>
-            <div className="sec-head"><h2>How a match is written</h2></div>
+            <div className="sec-head"><h2>Kaise likha jaata hai match</h2></div>
             <ol>
-              <li><div><h3>Make your kundli</h3><p>Add your birth date, time and place. Likha works out your chart in a minute, free. Your birth details stay private.</p></div></li>
-              <li><div><h3>See how you match</h3><p>Every profile shows your Guna Milan out of 36 and your Jodi Score, worked out from both real charts.</p></div></li>
-              <li><div><h3>Like, match and chat</h3><p>If they like you back, the chat opens. Golden Hours show the best windows for the two of you to talk or meet.</p></div></li>
-              <li><div><h3>Meet safely</h3><p>Share your date with someone you trust. Likha checks in afterwards, and texts them if you don&apos;t answer.</p></div></li>
+              <li><div><h3>Make your kundli</h3><p>Birth date, time and place. One minute, free, and your birth details stay private. No pandit appointment.</p></div></li>
+              <li><div><h3>See how you match</h3><p>Every profile shows your Gunas out of 36 and your Jodi Score. Stalking, but make it astrological.</p></div></li>
+              <li><div><h3>Like, match and chat</h3><p>They like you back? Chat khul gaya. Golden Hours tell you the best time for the two of you to talk or meet.</p></div></li>
+              <li><div><h3>Meet safely</h3><p>Share the date with your bestie. We check in after, and text them if you go quiet.</p></div></li>
             </ol>
             <p style={{ marginTop: 28 }}><Link href="/how-it-works">More about how Likha works</Link></p>
           </div>
@@ -125,7 +127,7 @@ export default function Home() {
 
       <section className="moments" aria-label="Moments worth matching for">
         <div className="wrap">
-          <div className="sec-head"><h2>Moments worth matching for</h2><p>The chai that turns into an hour. The joke only you two get. Likha starts with the stars; the rest is yours.</p></div>
+          <div className="sec-head"><h2>Moments worth matching for</h2><p>The chai that turns into an hour. The joke only you two get. The stars do the intro; the rest is all you.</p></div>
           <div className="mosaic">
             <figure className="m1"><StockPhoto name="lake" sizes="(max-width: 900px) 100vw, 55vw" /></figure>
             <figure className="m2"><StockPhoto name="chai" /></figure>
@@ -137,12 +139,12 @@ export default function Home() {
 
       <section style={{ background: "#fff" }}>
         <div className="wrap">
-          <div className="sec-head"><h2>Made for how India dates</h2></div>
+          <div className="sec-head"><h2>Made for how India actually dates</h2></div>
           <div className="promises">
             <div><h3>Real people only</h3><p>Phone sign-up and a selfie step for everyone. Likha never creates fake profiles, and a safety team reviews every report.</p></div>
             <div><h3>Women set the pace</h3><p>Women can choose to message first. Anyone can go incognito, so only people they&apos;ve liked can see them.</p></div>
-            <div><h3>Manglik shown, never a filter</h3><p>Families check it, so we show it. We never hide anyone because of it, and we don&apos;t ask about caste.</p></div>
-            <div><h3>Honest about the stars</h3><p>A good match is a good start, not a promise. No predictions of illness, no remedies for sale.</p></div>
+            <div><h3>Manglik shown, never a filter</h3><p>Families check it, so we show it. We never hide anyone because of it. Caste? We don&apos;t ask. Next question.</p></div>
+            <div><h3>Honest about the stars</h3><p>A good match is a great start, not a promise. No scary predictions, no gemstones for sale.</p></div>
           </div>
           <p style={{ marginTop: 32 }}><Link href="/safety">How Likha keeps you safe</Link></p>
         </div>
@@ -175,7 +177,7 @@ export default function Home() {
           <p style={{ marginTop: 20 }}><Link href="/faq">All questions</Link></p>
         </div>
       </section>
-      <Cta title="Be one of the first in your city" sub="Founding Members hear first, by SMS, the day their city opens." label="Join the list" />
+      <Cta title="Apni kahaani khud likho" sub="Jaipur is open. Other cities: Founding Members hear first, by SMS, the day their city opens." label="Join the list" />
     </>
   );
 }
