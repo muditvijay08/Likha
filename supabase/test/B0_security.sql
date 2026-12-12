@@ -137,3 +137,6 @@ select pg_temp.check('refund still waiting for a second person', $q$ select stat
 select pg_temp.act_as_team('d7000000-0000-0000-0000-000000000001');
 select pg_temp.check('the built-in audit is clean', $q$ select a -> 'tables_without_rls' = '[]' and a -> 'server_only_callable_by_members' = '[]' and a -> 'definer_without_search_path' = '[]'
   and jsonb_array_length(a -> 'open_to_visitors') = 6 from (select public.admin_security_audit() a) x $q$);
+reset role;
+select pg_temp.check('every table in public and private has RLS on (part 49)', $q$ select not exists (select 1 from pg_tables where schemaname in ('public','private') and not rowsecurity) $q$);
+select pg_temp.check('payment_rank has a fixed search_path (part 49)', $q$ select proconfig is not null from pg_proc where oid = 'private.payment_rank(public.payment_status_t)'::regprocedure $q$);
